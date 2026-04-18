@@ -5,7 +5,7 @@ interface Holiday {
   id: string;
   date: string;
   name: string;
-  type: "national" | "recess" | "maintenance";
+  type: "national" | "maintenance";
 }
 
 const MOCK_HOLIDAYS: Holiday[] = [
@@ -42,8 +42,6 @@ const HolidaysManager = () => {
     switch (type) {
       case "national":
         return "bg-red-50 text-red-700 border-red-100";
-      case "recess":
-        return "bg-purple-50 text-purple-700 border-purple-100";
       case "maintenance":
         return "bg-amber-50 text-amber-700 border-amber-100";
       default:
@@ -55,8 +53,6 @@ const HolidaysManager = () => {
     switch (type) {
       case "national":
         return "Feriado Nacional";
-      case "recess":
-        return "Recesso";
       case "maintenance":
         return "Manutenção";
       default:
@@ -127,7 +123,6 @@ const HolidaysManager = () => {
                   onChange={(e) => setNewHoliday((p) => ({ ...p, type: e.target.value as any }))}
                 >
                   <option value="national">Feriado Nacional</option>
-                  <option value="recess">Recesso</option>
                   <option value="maintenance">Manutenção/Outro</option>
                 </select>
               </div>

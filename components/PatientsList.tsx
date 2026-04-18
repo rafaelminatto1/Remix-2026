@@ -1,6 +1,6 @@
 import { DownloadIcon, FileTextIcon as FilePdfIcon } from "lucide-react";
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { toast } from "sonner";
 import { useAuth } from "../hooks/useAuth";
 import { api } from "../services/api";
@@ -116,17 +116,20 @@ const PatientsList: React.FC<PatientsListProps> = ({
   // Extract unique tags from all patients for the filter dropdown
   const allTags = Array.from(new Set(patients.flatMap((p) => p.tags || []))).sort();
 
-  const filteredPatients = patients.filter((patient) => {
-    const matchesSearch =
-      patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      patient.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const isActive = patient.isActive;
-    const matchesStatus =
-      filterStatus === "all" || (filterStatus === "active" ? isActive : !isActive);
-    const matchesTag = tagFilter === "" || patient.tags?.includes(tagFilter);
+  const filteredPatients = useMemo(() => {
+    const searchLower = searchTerm.toLowerCase();
+    return patients.filter((patient) => {
+      const matchesSearch =
+        patient.name.toLowerCase().includes(searchLower) ||
+        patient.email?.toLowerCase().includes(searchLower);
+      const isActive = patient.isActive;
+      const matchesStatus =
+        filterStatus === "all" || (filterStatus === "active" ? isActive : !isActive);
+      const matchesTag = tagFilter === "" || patient.tags?.includes(tagFilter);
 
-    return matchesSearch && matchesStatus && matchesTag;
-  });
+      return matchesSearch && matchesStatus && matchesTag;
+    });
+  }, [patients, searchTerm, filterStatus, tagFilter]);
 
   const exportToPDF = async () => {
     const [{ jsPDF }, { default: autoTable }] = await Promise.all([

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { CheckCircleIcon, FileTextIcon, PenToolIcon, SearchIcon, TrashIcon } from "./Icons";
 
 export const MOCK_TESTS = [
@@ -282,14 +282,17 @@ export default function ClinicalTestsLibrary({
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const filteredTests = tests.filter((test) => {
-    const matchesSearch =
-      test.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      test.tags.some((tag) => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-    const matchesCategory = selectedCategory === "Todos" || test.category === selectedCategory;
-    const matchesRegion = !selectedRegion || test.region === selectedRegion;
-    return matchesSearch && matchesCategory && matchesRegion;
-  });
+  const filteredTests = useMemo(() => {
+    const searchLower = searchTerm.toLowerCase();
+    return tests.filter((test) => {
+      const matchesSearch =
+        test.name.toLowerCase().includes(searchLower) ||
+        test.tags.some((tag) => tag.toLowerCase().includes(searchLower));
+      const matchesCategory = selectedCategory === "Todos" || test.category === selectedCategory;
+      const matchesRegion = !selectedRegion || test.region === selectedRegion;
+      return matchesSearch && matchesCategory && matchesRegion;
+    });
+  }, [tests, searchTerm, selectedCategory, selectedRegion]);
 
   const toggleSelection = (id: string) => {
     if (!selectionMode) return;

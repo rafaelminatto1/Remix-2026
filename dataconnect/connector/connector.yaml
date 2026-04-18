@@ -1,0 +1,8 @@
+connectorId: clinical-ai
+generate:
+  typescriptSdk:
+    outputDir: ../../src/generated/dataconnect
+    package: "@fisioflow/clinical-ai"
+    packageJsonDir: ../..
+    react: true
+# authPath: ./auth.yaml # Leaving it out if not strictly needed or if causing issues

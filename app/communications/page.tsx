@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import MarketingPage from '../../components/MarketingPage';
+import MarketingPage from "../../components/MarketingPage";
 
 export default function CommunicationsPage() {
   return (

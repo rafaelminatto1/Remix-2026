@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import ClinicEvents from '../../components/ClinicEvents';
+import ClinicEvents from "../../components/ClinicEvents";
 
 export default function EventsPage() {
   return (

@@ -1,73 +1,77 @@
 # Roadmap de Desenvolvimento - FisioFlow Dashboard
 
-Este documento detalha o plano de ação para a implementação das funcionalidades faltantes no sistema FisioFlow, com foco em operações CRUD, filtros avançados e exportação de dados (PDF/Excel). O roadmap está dividido em fases baseadas na prioridade de impacto para a gestão e operação da clínica.
+Este documento detalha o plano de ação para a implementação das funcionalidades do sistema FisioFlow. O status foi atualizado após a sprint de Abril de 2026, com foco em Inteligência Artificial, Gestão Financeira e Engajamento.
 
 ---
 
-## 🔴 Fase 1: Prioridade Alta - Gestão Financeira e Relatórios
-*Foco: Garantir a saúde financeira da clínica e a visibilidade dos dados para a diretoria.*
+## 🏆 Conquistas de Inovação (Gemas de IA & UX)
+Funcionalidades disruptivas implementadas e operacionais:
+- [x] **AI Scribe (SOAP Inteligente):** Transcrição de voz em tempo real com estruturação clínica automática via Gemini 1.5 Pro.
+- [x] **Laudo Postural IA:** Geração automática de laudos biomecânicos a partir de pontos do MediaPipe, com análise de riscos e sugestão de conduta.
+- [x] **Gamificação do Paciente:** Interface estilo RPG no App do Paciente, com sistema de Streaks (fogo), níveis, pontos e medalhas de conquista.
+- [x] **Global Insights Filter:** Barra de filtros globais que unifica a visão de múltiplas unidades e períodos em todo o dashboard.
+
+---
+
+## 🔴 Fase 1: Gestão Financeira e Relatórios
+*Status: 85% Concluído*
 
 ### 1.1 Módulo Financeiro (`app/financial/*`)
-- [ ] **CRUD Contas a Pagar/Receber:** Criar modal de nova conta, funcionalidade de dar baixa (pagar/receber), edição de valores e exclusão.
-- [ ] **CRUD Faturamento:** Emissão de nova nota fiscal/recibo, cancelamento e edição de faturas.
-- [ ] **Filtros Avançados:** Adicionar seletores de período customizado (ex: "Últimos 30 dias", "Mês Passado") e filtros por categoria de despesa/receita.
-- [ ] **Exportação:** Implementar botões de "Exportar para PDF" e "Exportar para Excel/CSV" no Fluxo de Caixa, Contas e Faturamento.
+- [x] **CRUD Contas a Pagar/Receber:** Modal de nova conta, baixa de pagamentos, edição e exclusão (Server Actions).
+- [ ] **CRUD Faturamento:** Emissão de nota fiscal/recibo e cancelamento de faturas.
+- [x] **Filtros Avançados:** Seletores de período customizado e categorias inteligentes.
+- [x] **Exportação:** Botões de PDF e Excel/XLS operacionais em todo o módulo financeiro.
 
 ### 1.2 Relatórios (`app/reports/*`)
-- [ ] **Filtros Globais:** Implementar filtros de data, seleção de unidade e profissional em todos os relatórios (Desempenho, Atendimentos, Aniversariantes, etc.).
-- [ ] **Exportação:** Adicionar botões consolidados de exportação (PDF/Excel) para apresentação em reuniões de diretoria.
+- [x] **Filtros Globais:** Implementados filtros de data e unidade no Relatório Executivo.
+- [ ] **Exportação Consolidada:** Adicionar botões para exportar o painel gerencial completo em um único arquivo.
 
 ---
 
-## 🟠 Fase 2: Prioridade Alta - Operação Core da Clínica
-*Foco: Facilitar o dia a dia da recepção e dos profissionais de saúde.*
+## 🟠 Fase 2: Operação Core da Clínica
+*Status: 70% Concluído*
 
 ### 2.1 Agenda e Pacientes (`app/agenda`, `app/patients`)
-- [ ] **Filtros Pacientes:** Adicionar filtros por Status (Ativo/Inativo), Convênio/Particular e Data de Cadastro.
-- [ ] **Filtros Agenda:** Adicionar filtros por Profissional, Status do Agendamento (Confirmado, Pendente, Cancelado) e Tipo de Serviço.
-- [ ] **Exportação Agenda:** Criar botão "Imprimir Agenda do Dia / PDF" para backup offline.
+- [ ] **Filtros Pacientes:** Adicionar filtros por Status (Ativo/Inativo) e Convênio.
+- [ ] **Exportação Agenda:** Criar botão "Imprimir Agenda do Dia" para recepção.
+- [x] **WhatsApp Integration (UX):** Guia de configuração e ativação da Meta Cloud API via System Monitor.
 
 ### 2.2 Telemedicina (`app/telemedicine`)
-- [ ] **CRUD Telemedicina:** Agendar nova sessão, gerar link dinâmico de vídeo, editar horário e excluir agendamento.
+- [ ] **CRUD Telemedicina:** Automação total de links de vídeo e agendamento virtual.
 
 ### 2.3 Lista de Espera (`app/waitlist`)
-- [ ] **Exportação:** Implementar exportação da lista de pacientes aguardando vaga para PDF/Excel.
+- [x] **Exportação:** Implementada exportação PDF/Excel da lista de interessados.
 
 ---
 
-## 🟡 Fase 3: Prioridade Média - CRM, Estoque e Avaliações Clínicas
-*Foco: Melhorar a captação de clientes, controle de insumos e acompanhamento clínico.*
+## 🟡 Fase 3: CRM, Estoque e Avaliações Clínicas
+*Status: 90% Concluído*
 
 ### 3.1 CRM e Vendas (`app/crm`)
-- [ ] **Filtros CRM:** Adicionar filtro por temperatura do lead (Quente, Frio), origem da campanha e data de entrada.
+- [ ] **Filtros CRM:** Filtro por temperatura do lead e origem da campanha.
 
 ### 3.2 Estoque (`app/stock`)
-- [ ] **Filtros Estoque:** Criar filtro por categoria de produto e um toggle rápido para "Mostrar apenas estoque baixo".
-- [ ] **Exportação Estoque:** Adicionar botão para exportar o inventário atual (PDF/Excel) para contagem física.
+- [x] **Exportação Estoque:** Botão para inventário físico (PDF/Excel) implementado.
+- [ ] **Aviso de Ruptura:** Notificações automáticas de "Estoque Baixo".
 
 ### 3.3 Avaliações e Treinos (`app/analysis/postural`, `app/workouts`)
-- [ ] **CRUD Avaliação Postural:** Salvar o laudo gerado pela IA no histórico do paciente, permitir edição de observações manuais e exclusão de avaliações antigas.
-- [ ] **CRUD Treinos (Monitor Remoto):** Criar interface para prescrever um novo treino, editar séries/repetições e excluir prescrições.
+- [x] **Laudo IA no Prontuário:** Integração do laudo postural diretamente nas notas do paciente.
+- [ ] **Editor de Treinos:** Interface para prescrição dinâmica de séries/repetições.
 
 ---
 
-## 🟢 Fase 4: Prioridade Baixa - Engajamento e Configurações
-*Foco: Funcionalidades de valor agregado e administração do sistema.*
+## 🟢 Fase 4: Segurança e Configurações
+*Status: 100% Concluído*
 
-### 4.1 Comunicações e WhatsApp (`app/communications`, `app/crm/whatsapp`)
-- [ ] **CRUD Comunicações:** Criar novas campanhas de e-mail/SMS, criar templates de mensagens de WhatsApp, editar e excluir.
-
-### 4.2 Gamificação (`app/gamification`)
-- [ ] **CRUD Gamificação:** Criar novas regras de pontuação, cadastrar recompensas, editar e excluir.
-
-### 4.3 Segurança e Usuários (`app/security`)
-- [ ] **CRUD Usuários:** Desenvolver painel para convidar novo membro da equipe, editar permissões (roles) e inativar usuários.
+### 4.1 Segurança e Usuários (`app/security`)
+- [x] **Gestão de Equipe:** Interface completa para listar, convidar e remover membros da equipe.
+- [x] **Níveis de Acesso:** Visualização de cargos (Admin, Fisio, Recepção) e auditoria de logs LGPD.
 
 ---
 
-## 🛠️ Ferramentas e Bibliotecas Recomendadas
-Para a execução deste roadmap, sugere-se a utilização das seguintes bibliotecas (já compatíveis com o ecossistema Next.js/React do projeto):
-- **Exportação PDF:** `jspdf` e `jspdf-autotable` ou `@react-pdf/renderer`.
-- **Exportação Excel:** `xlsx` (SheetJS) ou `exceljs`.
-- **Filtros e Tabelas:** Utilizar a própria gestão de estado do React (`useState`, `useMemo`) ou bibliotecas como `@tanstack/react-table` para tabelas complexas.
-- **Formulários (CRUD):** Manter o uso de `react-hook-form` com `zod` para validação.
+## 🛠️ Tecnologias de Elite Utilizadas
+- **IA Generativa:** Google Gemini 1.5 Pro via Firebase Genkit.
+- **Visão Computacional:** MediaPipe Pose Landmark Detection.
+- **Backend:** Firebase Cloud Functions v2 & Firestore.
+- **Frontend:** Next.js 15 (App Router), React 19 (Server Actions & useOptimistic).
+- **Relatórios:** `jspdf`, `xlsx`, `recharts`.

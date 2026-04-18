@@ -1,0 +1,4 @@
+# Development Auth Policy
+# Setting to PUBLIC for easy testing. Tighten this for production!
+schema: PUBLIC
+operations: PUBLIC

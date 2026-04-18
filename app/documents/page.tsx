@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import DocumentsManager from '../../components/DocumentsManager';
+import DocumentsManager from "../../components/DocumentsManager";
 
 export default function DocumentsPage() {
   return (

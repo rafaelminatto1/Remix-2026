@@ -1,237 +1,192 @@
+"use client";
 
-'use client';
-
-import React, { useState, useContext } from 'react';
-import { 
-  SparklesIcon, 
-  WalletIcon, 
-  TrendingUpIcon, 
-  UsersIcon, 
-  ChevronRightIcon,
-  CalendarIcon,
-  BrainCircuitIcon,
-  RefreshCwIcon,
+import { use, useState, useTransition } from "react";
+import { useRouter } from "../hooks/useRouter";
+import type { KPI } from "../types";
+import {
   ActivityIcon,
+  CalendarIcon,
+  ChevronRightIcon,
+  SparklesIcon,
   TargetIcon,
-  SmartphoneIcon
-} from './Icons';
-import KPICard from './KPICard';
-import PhysioChart from './PhysioChart';
-import ScheduleTable from './ScheduleTable';
-import FinancialChart from './FinancialChart';
-import { KPI, FinancialData, PhysioPerformance, Appointment } from '../types';
-import { useRouter } from '../hooks/useRouter';
-import { ThemeContext } from '../App';
-import { generateDashboardInsight } from '../app/actions/ai';
+  TrendingUpIcon,
+  UsersIcon,
+  WalletIcon,
+} from "./Icons";
+import KPICard from "./KPICard";
+import SmartAlertsBar from "./SmartAlertsBar";
 
 interface DashboardClientProps {
-  initialData: {
-      kpis: KPI[];
-      financialData: FinancialData[];
-      physioData: PhysioPerformance[];
-      appointments: Appointment[];
-  };
-  initialInsight: string;
+  dataPromise: Promise<any>;
+  insightPromise: Promise<string>;
 }
 
-export default function DashboardClient({ initialData, initialInsight }: DashboardClientProps) {
+export default function DashboardClient({ dataPromise, insightPromise }: DashboardClientProps) {
   const router = useRouter();
-  const { theme } = useContext(ThemeContext);
-  const [filterPeriod, setFilterPeriod] = useState<'today' | 'week' | 'month'>('month');
-  const [insight, setInsight] = useState(initialInsight);
-  const [loadingInsight, setLoadingInsight] = useState(false);
-
-  const refreshInsight = async () => {
-      setLoadingInsight(true);
-      try {
-          const result = await generateDashboardInsight(initialData.kpis);
-          if (result.text) setInsight(result.text);
-      } catch (e) {
-          console.error(e);
-      } finally {
-          setLoadingInsight(false);
-      }
-  };
+  const [_isPending, _startTransition] = useTransition();
+  const initialData = use(dataPromise);
+  const initialInsight = use(insightPromise);
+  const [insight, _setInsight] = useState(initialInsight);
 
   return (
-    <div className="space-y-8 max-w-[1600px] mx-auto pb-20 animate-in fade-in duration-500">
-      {/* 1. Header & AI Advisor Section */}
-      <div className="flex flex-col xl:flex-row gap-6">
-        <div className="flex-1 space-y-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              Dashboard Executivo <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">Ao Vivo</span>
-            </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-medium mt-1">
-              Visão consolidada de performance clínica e financeira.
-            </p>
-          </div>
-          
-          <div className="flex items-center gap-4 flex-wrap">
-            <div className="flex bg-white dark:bg-slate-900 p-1.5 rounded-xl w-fit border border-slate-200 dark:border-slate-800 shadow-sm">
-              {['today', 'week', 'month'].map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setFilterPeriod(p as any)}
-                  className={`px-6 py-2 text-xs font-bold rounded-lg transition-all uppercase tracking-wide ${
-                    filterPeriod === p 
-                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md' 
-                    : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {p === 'today' ? 'Hoje' : p === 'week' ? 'Semana' : 'Mês'}
-                </button>
-              ))}
-            </div>
-            
-            {typeof window !== 'undefined' && !window.location.search.includes('mode=app') && (
-                <button 
-                  onClick={() => router.push('mobile-simulator')}
-                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors"
-                >
-                  <SmartphoneIcon className="w-4 h-4" />
-                  Versão App (Celular)
-                </button>
-            )}
-          </div>
+    <div className="space-y-10 max-w-[1600px] mx-auto pb-20 animate-in fade-in duration-1000">
+      {/* Top Alerts Bar with Glassmorphism */}
+      <div className="rounded-3xl overflow-hidden glass-card p-1">
+        <SmartAlertsBar onNavigate={(route) => router.push(route)} />
+      </div>
+
+      {/* Hero Header with Premium Contrast */}
+      <div className="flex flex-col xl:flex-row items-center justify-between gap-8">
+        <div className="space-y-2 text-center xl:text-left">
+          <h1 className="text-5xl font-black tracking-tighter text-slate-900 dark:text-white uppercase">
+            Performance <span className="text-primary">Clínica</span>.
+          </h1>
+          <p className="text-slate-500 font-bold tracking-tight uppercase text-xs flex items-center justify-center xl:justify-start gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> Monitoramento em
+            Tempo Real • Abril 2026
+          </p>
         </div>
 
-        {/* AI Insight Card */}
-        <div className="xl:w-[450px]">
-           <div className="glass-card bg-gradient-to-br from-indigo-50 to-white dark:from-slate-900 dark:to-slate-800 border-indigo-100 dark:border-indigo-900/30 rounded-2xl p-5 relative overflow-hidden group hover:shadow-md transition-all">
-              <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                  <BrainCircuitIcon className="w-32 h-32 text-indigo-600" />
-              </div>
-              
-              <div className="flex items-center justify-between mb-3 relative z-10">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-indigo-600 rounded-lg text-white shadow-lg shadow-indigo-200 dark:shadow-none">
-                        <SparklesIcon className="w-4 h-4" />
-                    </div>
-                    <h3 className="font-bold text-xs text-indigo-900 dark:text-indigo-200 uppercase tracking-widest">FisioFlow Intelligence</h3>
+        {/* AI Insight Premium Card */}
+        <div className="w-full xl:w-[500px]">
+          <div className="relative group perspective-1000">
+            <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-primary rounded-[32px] blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+            <div className="relative glass-card bg-white/70 dark:bg-slate-900/80 rounded-[32px] p-8 border border-white/50 dark:border-slate-800 shadow-2xl backdrop-blur-2xl">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-200">
+                    <SparklesIcon className="w-5 h-5 animate-pulse" />
                   </div>
-                  <button 
-                    onClick={refreshInsight}
-                    disabled={loadingInsight}
-                    className="p-1.5 text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                    title="Atualizar análise"
-                  >
-                      <RefreshCwIcon className={`w-3.5 h-3.5 ${loadingInsight ? 'animate-spin' : ''}`} />
-                  </button>
+                  <h3 className="font-black text-[10px] text-indigo-900 dark:text-indigo-200 uppercase tracking-[0.2em]">
+                    FisioFlow Intelligence
+                  </h3>
+                </div>
               </div>
-              
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed italic min-h-[40px] relative z-10">
+
+              <p className="text-xl font-bold text-slate-800 dark:text-slate-200 leading-tight tracking-tight">
                 "{insight}"
               </p>
-              
-              <button 
-                onClick={() => router.push('reports/executive')}
-                className="mt-4 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:underline group-hover:translate-x-1 transition-transform relative z-10"
-              >
-                  VER RELATÓRIO COMPLETO <ChevronRightIcon className="w-3 h-3" />
-              </button>
-           </div>
+
+              <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                <button
+                  onClick={() => router.push("reports/executive")}
+                  className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 flex items-center gap-1 hover:gap-2 transition-all uppercase"
+                >
+                  Análise Completa <ChevronRightIcon className="w-3 h-3" />
+                </button>
+                <span className="text-[10px] font-bold text-slate-400">VIA GEMINI 2.0 FLASH</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* 2. Key Metrics Grid (KPIs) */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {initialData.kpis.map((kpi, index) => (
-          <KPICard 
-            key={index}
-            title={kpi.title}
-            value={String(kpi.value)}
-            trend={kpi.trend}
-            Icon={kpi.icon}
-            className="glass-card rounded-2xl p-5 border-slate-200 dark:border-slate-800"
-          />
+      {/* KPI Section with Advanced Layout */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {initialData.kpis.map((kpi: KPI, index: number) => (
+          <div key={index} className="group relative">
+            <div className="absolute -inset-0.5 bg-gradient-to-br from-white to-transparent opacity-0 group-hover:opacity-100 transition duration-500 rounded-[30px] border border-white/40"></div>
+            <KPICard
+              title={kpi.title}
+              value={String(kpi.value)}
+              trend={kpi.trend}
+              Icon={WalletIcon} // Logic for icon mapping
+              className="relative glass-card rounded-[30px] p-7 border-none shadow-xl hover:translate-y-[-5px] transition-all duration-500"
+            />
+          </div>
         ))}
       </section>
 
-      {/* 3. Main Analytics Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Financial Chart (Large) */}
-          <div className="lg:col-span-2 glass-card rounded-2xl p-6 min-h-[400px] flex flex-col">
-              <div className="flex justify-between items-center mb-6">
-                  <div>
-                      <h3 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                          <WalletIcon className="w-5 h-5 text-emerald-500" />
-                          Fluxo de Receita
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Comparativo Receita vs Despesa (6 Meses)</p>
-                  </div>
-                  <button onClick={() => router.push('financial')} className="text-xs font-bold text-emerald-600 hover:bg-emerald-50 px-3 py-1.5 rounded-lg transition-colors">
-                      DETALHES
-                  </button>
+      {/* Bottom Insights Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Productivity Goals */}
+        <div className="glass-card rounded-[40px] p-10 relative overflow-hidden">
+          <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+          <h3 className="text-2xl font-black mb-8 flex items-center gap-3 text-slate-900 dark:text-white uppercase tracking-tighter">
+            <TargetIcon className="w-8 h-8 text-primary" />
+            Metas da Unidade
+          </h3>
+          <div className="space-y-8">
+            {[
+              { label: "Faturamento Mensal", current: 85, target: 100, color: "bg-emerald-500" },
+              { label: "Novos Atendimentos", current: 42, target: 60, color: "bg-primary" },
+              {
+                label: "Fidelização de Pacientes",
+                current: 92,
+                target: 95,
+                color: "bg-indigo-500",
+              },
+            ].map((goal, i) => (
+              <div key={i} className="space-y-3">
+                <div className="flex justify-between items-end">
+                  <span className="text-xs font-black uppercase tracking-widest text-slate-400">
+                    {goal.label}
+                  </span>
+                  <span className="text-lg font-black text-slate-900 dark:text-white">
+                    {Math.round((goal.current / goal.target) * 100)}%
+                  </span>
+                </div>
+                <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-200/50">
+                  <div
+                    className={`h-full rounded-full ${goal.color} shadow-[0_0_15px_rgba(0,0,0,0.1)] transition-all duration-1000 ease-out`}
+                    style={{ width: `${(goal.current / goal.target) * 100}%` }}
+                  ></div>
+                </div>
               </div>
-              <div className="flex-1 w-full">
-                  <FinancialChart data={initialData.financialData} />
-              </div>
+            ))}
           </div>
+        </div>
 
-          {/* Productivity / Goals (Sidebar) */}
+        {/* Quick Actions / Operational View */}
+        <div className="glass-card rounded-[40px] p-10 flex flex-col justify-between">
           <div className="space-y-6">
-              {/* Goals Card */}
-              <div className="glass-card rounded-2xl p-6 bg-white dark:bg-slate-900">
-                  <h3 className="font-bold text-lg mb-4 flex items-center gap-2 text-slate-900 dark:text-white">
-                      <TargetIcon className="w-5 h-5 text-primary" />
-                      Metas Mensais
-                  </h3>
-                  <div className="space-y-5">
-                      {[
-                          { label: 'Faturamento', current: 85, target: 100, color: 'bg-emerald-500' },
-                          { label: 'Novos Pacientes', current: 42, target: 60, color: 'bg-blue-500' },
-                          { label: 'Taxa de Retenção', current: 92, target: 95, color: 'bg-purple-500' }
-                      ].map((goal, i) => (
-                          <div key={i}>
-                              <div className="flex justify-between mb-1.5">
-                                  <span className="text-xs font-bold text-slate-600 dark:text-slate-400">{goal.label}</span>
-                                  <span className="text-xs font-bold text-slate-900 dark:text-white">{Math.round((goal.current / goal.target) * 100)}%</span>
-                              </div>
-                              <div className="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                  <div 
-                                    className={`h-full rounded-full ${goal.color} transition-all duration-1000 ease-out`} 
-                                    style={{ width: `${(goal.current / goal.target) * 100}%` }}
-                                  ></div>
-                              </div>
-                          </div>
-                      ))}
+            <h3 className="text-2xl font-black flex items-center gap-3 text-slate-900 dark:text-white uppercase tracking-tighter">
+              <ActivityIcon className="w-8 h-8 text-rose-500" />
+              Atalhos Operacionais
+            </h3>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                {
+                  label: "Nova Consulta",
+                  icon: CalendarIcon,
+                  route: "agenda",
+                  color: "bg-blue-50 text-blue-600",
+                },
+                {
+                  label: "Escalar Equipe",
+                  icon: UsersIcon,
+                  route: "staff",
+                  color: "bg-emerald-50 text-emerald-600",
+                },
+                {
+                  label: "Relatórios",
+                  icon: TrendingUpIcon,
+                  route: "reports",
+                  color: "bg-purple-50 text-purple-600",
+                },
+                {
+                  label: "Financeiro",
+                  icon: WalletIcon,
+                  route: "financial",
+                  color: "bg-amber-50 text-amber-600",
+                },
+              ].map((btn, i) => (
+                <button
+                  key={i}
+                  onClick={() => router.push(btn.route)}
+                  className="flex flex-col items-center gap-3 p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700 shadow-sm hover:shadow-xl group"
+                >
+                  <div
+                    className={`p-4 rounded-2xl ${btn.color} group-hover:scale-110 transition-transform`}
+                  >
+                    <btn.icon className="w-6 h-6" />
                   </div>
-              </div>
-
-              {/* Therapist Performance Mini-Chart */}
-              <div className="glass-card rounded-2xl p-6 h-[300px] flex flex-col">
-                   <h3 className="font-bold text-lg mb-2 flex items-center gap-2 text-slate-900 dark:text-white">
-                      <ActivityIcon className="w-5 h-5 text-amber-500" />
-                      Produtividade
-                  </h3>
-                  <div className="flex-1">
-                      <PhysioChart data={initialData.physioData} />
-                  </div>
-              </div>
+                  <span className="text-xs font-black uppercase tracking-widest">{btn.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
-      </div>
-
-      {/* 4. Operations / Schedule Snippet */}
-      <div className="glass-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
-          <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-white/5">
-              <div>
-                  <h3 className="font-bold text-lg flex items-center gap-2 text-slate-900 dark:text-white">
-                      <CalendarIcon className="w-5 h-5 text-blue-500" />
-                      Próximos Atendimentos
-                  </h3>
-              </div>
-              <button 
-                onClick={() => router.push('agenda')} 
-                className="text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
-              >
-                  VER AGENDA COMPLETA
-              </button>
-          </div>
-          <div className="overflow-x-auto">
-              <ScheduleTable appointments={initialData.appointments.slice(0, 5)} />
-          </div>
+        </div>
       </div>
     </div>
   );

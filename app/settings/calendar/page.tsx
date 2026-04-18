@@ -1,12 +1,10 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import CalendarSettings from '../../../components/CalendarSettings';
+import CalendarSettings from "../../../components/CalendarSettings";
 
 export default function CalendarSettingsPage() {
   return (
-    <div className="h-full">
+    <div className="min-h-full">
       <CalendarSettings />
     </div>
   );

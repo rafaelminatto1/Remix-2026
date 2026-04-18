@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { ReactNode, useState, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from "react";
 
 interface Props {
   children?: ReactNode;
@@ -13,23 +13,21 @@ export function ErrorBoundary({ children, fallback }: Props) {
 
   useEffect(() => {
     const errorHandler = (event: ErrorEvent) => {
-      console.error('Uncaught error:', event.error);
       setHasError(true);
       setError(event.error);
     };
 
     const promiseRejectionHandler = (event: PromiseRejectionEvent) => {
-      console.error('Unhandled promise rejection:', event.reason);
       setHasError(true);
       setError(event.reason instanceof Error ? event.reason : new Error(String(event.reason)));
     };
 
-    window.addEventListener('error', errorHandler);
-    window.addEventListener('unhandledrejection', promiseRejectionHandler);
+    window.addEventListener("error", errorHandler);
+    window.addEventListener("unhandledrejection", promiseRejectionHandler);
 
     return () => {
-      window.removeEventListener('error', errorHandler);
-      window.removeEventListener('unhandledrejection', promiseRejectionHandler);
+      window.removeEventListener("error", errorHandler);
+      window.removeEventListener("unhandledrejection", promiseRejectionHandler);
     };
   }, []);
 
@@ -40,7 +38,9 @@ export function ErrorBoundary({ children, fallback }: Props) {
     return (
       <div className="p-6 m-4 bg-red-50 border border-red-200 rounded-xl text-red-900">
         <h2 className="text-lg font-bold mb-2">Ops! Algo deu errado.</h2>
-        <p className="text-sm mb-4">Ocorreu um erro inesperado ao carregar esta parte do aplicativo.</p>
+        <p className="text-sm mb-4">
+          Ocorreu um erro inesperado ao carregar esta parte do aplicativo.
+        </p>
         <pre className="p-4 bg-white rounded border border-red-100 text-xs overflow-auto max-h-40">
           {error?.message}
         </pre>

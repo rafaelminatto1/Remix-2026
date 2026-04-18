@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import ActiveWorkouts from '../../components/ActiveWorkouts';
+import ActiveWorkouts from "../../components/ActiveWorkouts";
 
 export default function WorkoutsPage() {
   return (

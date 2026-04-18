@@ -1,10 +1,6 @@
-'use client';
+"use client";
 
-import React from 'react';
-import dynamic from 'next/dynamic';
-import 'react-quill/dist/quill.snow.css';
-
-const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
+import { useRef } from "react";
 
 interface RichTextEditorProps {
   value: string;
@@ -12,139 +8,64 @@ interface RichTextEditorProps {
   placeholder?: string;
 }
 
-const modules = {
-  toolbar: [
-    [{ 'header': [1, 2, 3, false] }],
-    ['bold', 'italic', 'underline', 'strike'],
-    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-    ['link', 'clean']
-  ],
-};
-
-const formats = [
-  'header',
-  'bold', 'italic', 'underline', 'strike',
-  'list', 'bullet',
-  'link'
-];
-
 export default function RichTextEditor({ value, onChange, placeholder }: RichTextEditorProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const execFormat = (tag: string) => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const start = ta.selectionStart;
+    const end = ta.selectionEnd;
+    const selected = value.substring(start, end);
+    const before = value.substring(0, start);
+    const after = value.substring(end);
+    let replacement = "";
+    if (tag === "bold") replacement = `**${selected}**`;
+    else if (tag === "italic") replacement = `_${selected}_`;
+    else if (tag === "underline") replacement = `__${selected}__`;
+    else if (tag === "ul") replacement = `\n• ${selected}`;
+    else if (tag === "ol") replacement = `\n1. ${selected}`;
+    else if (tag === "h3") replacement = `\n### ${selected}`;
+    onChange(before + replacement + after);
+    setTimeout(() => {
+      ta.focus();
+      ta.setSelectionRange(start + replacement.length, start + replacement.length);
+    }, 0);
+  };
+
+  const ToolbarBtn = ({ label, tag, title }: { label: string; tag: string; title: string }) => (
+    <button
+      type="button"
+      title={title}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        execFormat(tag);
+      }}
+      className="px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded transition-colors border border-transparent hover:border-slate-200"
+    >
+      {label}
+    </button>
+  );
+
   return (
-    <div className="rich-text-editor-container h-full flex flex-col">
-      <ReactQuill 
-        theme="snow" 
-        value={value} 
-        onChange={onChange} 
-        modules={modules}
-        formats={formats}
+    <div className="rich-text-editor-container h-full flex flex-col border border-slate-200 rounded-lg overflow-hidden">
+      <div className="flex items-center gap-1 px-2 py-1.5 bg-slate-50 border-b border-slate-200 flex-wrap">
+        <ToolbarBtn label="H3" tag="h3" title="Título" />
+        <span className="text-slate-300">|</span>
+        <ToolbarBtn label="N" tag="bold" title="Negrito (**texto**)" />
+        <ToolbarBtn label="I" tag="italic" title="Itálico (_texto_)" />
+        <ToolbarBtn label="S" tag="underline" title="Sublinhado (__texto__)" />
+        <span className="text-slate-300">|</span>
+        <ToolbarBtn label="• Lista" tag="ul" title="Lista com marcadores" />
+        <ToolbarBtn label="1. Lista" tag="ol" title="Lista numerada" />
+      </div>
+      <textarea
+        ref={textareaRef}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="flex-1 flex flex-col h-full"
+        className="flex-1 resize-none p-4 text-sm text-slate-800 bg-white outline-none leading-relaxed min-h-[180px]"
       />
-      <style>{`
-        .rich-text-editor-container .quill {
-          display: flex;
-          flex-direction: column;
-          height: 100%;
-        }
-        .rich-text-editor-container .ql-toolbar {
-          border-top-left-radius: 0.5rem;
-          border-top-right-radius: 0.5rem;
-          border-color: #e2e8f0;
-          background-color: #f8fafc;
-        }
-        .rich-text-editor-container .ql-container {
-          border-bottom-left-radius: 0.5rem;
-          border-bottom-right-radius: 0.5rem;
-          border-color: #e2e8f0;
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          background-color: #ffffff;
-          color: #0f172a;
-          font-family: inherit;
-          font-size: 1rem;
-        }
-        .rich-text-editor-container .ql-editor {
-          flex: 1;
-          overflow-y: auto;
-          padding: 1.5rem;
-        }
-        .rich-text-editor-container .ql-editor.ql-blank::before {
-          color: #94a3b8;
-          font-style: normal;
-        }
-        .rich-text-editor-container .ql-snow .ql-stroke {
-          stroke: #475569;
-        }
-        .rich-text-editor-container .ql-snow .ql-fill {
-          fill: #475569;
-        }
-        .rich-text-editor-container .ql-snow .ql-picker {
-          color: #475569;
-        }
-        .rich-text-editor-container .ql-snow.ql-toolbar button:hover .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:hover .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar button:focus .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:focus .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar button.ql-active .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar button.ql-active .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke,
-        .rich-text-editor-container .ql-snow.ql-toolbar button:hover .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:hover .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow.ql-toolbar button:focus .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:focus .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow.ql-toolbar button.ql-active .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar button.ql-active .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label:hover .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item:hover .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-stroke-miter {
-          stroke: #2563eb;
-        }
-        .rich-text-editor-container .ql-snow.ql-toolbar button:hover .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:hover .ql-fill,
-        .rich-text-editor-container .ql-snow.ql-toolbar button:focus .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:focus .ql-fill,
-        .rich-text-editor-container .ql-snow.ql-toolbar button.ql-active .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar button.ql-active .ql-fill,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label:hover .ql-fill,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label.ql-active .ql-fill,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item:hover .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item:hover .ql-fill,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item.ql-selected .ql-fill,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item.ql-selected .ql-fill {
-          fill: #2563eb;
-        }
-        .rich-text-editor-container .ql-snow.ql-toolbar button:hover,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:hover,
-        .rich-text-editor-container .ql-snow.ql-toolbar button:focus,
-        .rich-text-editor-container .ql-snow .ql-toolbar button:focus,
-        .rich-text-editor-container .ql-snow.ql-toolbar button.ql-active,
-        .rich-text-editor-container .ql-snow .ql-toolbar button.ql-active,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label:hover,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label:hover,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-label.ql-active,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-label.ql-active,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item:hover,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item:hover,
-        .rich-text-editor-container .ql-snow.ql-toolbar .ql-picker-item.ql-selected,
-        .rich-text-editor-container .ql-snow .ql-toolbar .ql-picker-item.ql-selected {
-          color: #2563eb;
-        }
-      `}</style>
     </div>
   );
 }

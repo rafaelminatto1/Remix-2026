@@ -1,0 +1,52 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Usa custom claim 'role' setado pela Cloud Function setAdminRole
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == 'admin';
+    }
+
+    // Usa custom claim 'clinicId' setado no login/cadastro
+    // Fallback: aceita se o path do clinicId corresponde ao claim do usuário
+    function hasClinicClaim(clinicId) {
+      return signedIn() && request.auth.token.clinicId == clinicId;
+    }
+
+    // Arquivos da clínica (logos, documentos gerais)
+    // Exige custom claim clinicId correspondente ou role admin
+    match /clinics/{clinicId}/{allPaths=**} {
+      allow read: if signedIn() && (isAdmin() || hasClinicClaim(clinicId));
+      allow write: if signedIn() && (isAdmin() || hasClinicClaim(clinicId));
+    }
+
+    // Arquivos de pacientes
+    // Qualquer membro autenticado pode acessar (Firestore rules já protege o contexto clínica)
+    match /patients/{patientId}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    // Avatars de usuário — leitura pública entre usuários autenticados; escrita apenas pelo dono ou admin
+    match /avatars/{userId}/{allPaths=**} {
+      allow read: if signedIn();
+      allow write: if signedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Arquivos públicos (formulários de anamnese preenchidos por pacientes sem login)
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    // Uploads temporários (OCR, análise de imagens)
+    match /temp/{userId}/{allPaths=**} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+  }
+}

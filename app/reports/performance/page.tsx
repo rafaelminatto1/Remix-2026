@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import TeamPerformance from '../../../components/TeamPerformance';
+import TeamPerformance from "../../../components/TeamPerformance";
 
 export default function PerformancePage() {
   return (

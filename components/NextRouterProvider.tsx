@@ -1,21 +1,19 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { RouterContext } from '../hooks/useRouter';
+import type React from "react";
+import { RouterContext } from "../hooks/useRouter";
 
 export function NextRouterProvider({ children }: { children?: React.ReactNode }) {
-  const router = useRouter();
-
   const routerAdapter = {
-    push: (path: string) => router.push(path.startsWith('/') ? path : `/${path}`),
-    back: () => router.back(),
+    push: (path: string) => {
+      if (typeof window === "undefined") return;
+      window.history.pushState(null, "", path.startsWith("/") ? path : `/${path}`);
+      window.dispatchEvent(new Event("fisioflow:navigation"));
+    },
+    back: () => {
+      if (typeof window !== "undefined") window.history.back();
+    },
   };
 
-  return (
-    <RouterContext.Provider value={routerAdapter}>
-      {children}
-    </RouterContext.Provider>
-  );
+  return <RouterContext.Provider value={routerAdapter}>{children}</RouterContext.Provider>;
 }

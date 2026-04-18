@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import PreRegisterForm from '../../components/PreRegisterForm';
+import PreRegisterForm from "../../components/PreRegisterForm";
 
 export default function PreRegisterPage() {
   return (

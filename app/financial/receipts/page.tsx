@@ -1,31 +1,52 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { 
-  FileTextIcon, 
-  PlusIcon, 
-  PrinterIcon, 
+import { useState } from "react";
+import {
   DownloadIcon,
-  SearchIcon
-} from '../../../components/Icons';
+  FileTextIcon,
+  PlusIcon,
+  PrinterIcon,
+  SearchIcon,
+} from "../../../components/Icons";
 
 // Mock Data
 const MOCK_RECEIPTS = [
-  { id: 'REC-2026-001', patient: 'Ana Silva', amount: 1500.00, date: '2026-04-01', description: 'Pacote 10 Sessões Pilates', status: 'issued' },
-  { id: 'REC-2026-002', patient: 'Carlos Oliveira', amount: 250.00, date: '2026-04-02', description: 'Sessão Avulsa Osteopatia', status: 'issued' },
-  { id: 'REC-2026-003', patient: 'Beatriz Costa', amount: 400.00, date: '2026-04-03', description: 'Mensalidade RPG', status: 'issued' },
+  {
+    id: "REC-2026-001",
+    patient: "Ana Silva",
+    amount: 1500.0,
+    date: "2026-04-01",
+    description: "Pacote 10 Sessões Pilates",
+    status: "issued",
+  },
+  {
+    id: "REC-2026-002",
+    patient: "Carlos Oliveira",
+    amount: 250.0,
+    date: "2026-04-02",
+    description: "Sessão Avulsa Osteopatia",
+    status: "issued",
+  },
+  {
+    id: "REC-2026-003",
+    patient: "Beatriz Costa",
+    amount: 400.0,
+    date: "2026-04-03",
+    description: "Mensalidade RPG",
+    status: "issued",
+  },
 ];
 
 export default function ReceiptsPage() {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+    return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
   };
 
   const formatDate = (dateStr: string) => {
-    const [year, month, day] = dateStr.split('-');
+    const [year, month, day] = dateStr.split("-");
     return `${day}/${month}/${year}`;
   };
 
@@ -34,9 +55,10 @@ export default function ReceiptsPage() {
     alert(`Gerando PDF para o recibo ${receiptId}...`);
   };
 
-  const filteredReceipts = MOCK_RECEIPTS.filter(r => 
-    r.patient.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    r.id.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredReceipts = MOCK_RECEIPTS.filter(
+    (r) =>
+      r.patient.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.id.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -53,7 +75,7 @@ export default function ReceiptsPage() {
           </p>
         </div>
 
-        <button 
+        <button
           onClick={() => setIsModalOpen(true)}
           className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-bold shadow-sm"
         >
@@ -67,7 +89,7 @@ export default function ReceiptsPage() {
         <div className="p-4 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <SearchIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-            <input 
+            <input
               type="text"
               placeholder="Buscar por paciente ou número do recibo..."
               className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none"
@@ -96,17 +118,19 @@ export default function ReceiptsPage() {
                   <td className="px-6 py-4 text-slate-600">{formatDate(receipt.date)}</td>
                   <td className="px-6 py-4 font-medium text-slate-900">{receipt.patient}</td>
                   <td className="px-6 py-4 text-slate-600">{receipt.description}</td>
-                  <td className="px-6 py-4 font-bold text-slate-900">{formatCurrency(receipt.amount)}</td>
+                  <td className="px-6 py-4 font-bold text-slate-900">
+                    {formatCurrency(receipt.amount)}
+                  </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <button 
+                      <button
                         onClick={() => handleGeneratePDF(receipt.id)}
                         className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                         title="Imprimir"
                       >
                         <PrinterIcon className="w-4 h-4" />
                       </button>
-                      <button 
+                      <button
                         onClick={() => handleGeneratePDF(receipt.id)}
                         className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                         title="Baixar PDF"
@@ -135,44 +159,70 @@ export default function ReceiptsPage() {
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center">
               <h2 className="text-xl font-bold text-slate-900">Emitir Novo Recibo</h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
                 &times;
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Paciente</label>
-                <input type="text" className="w-full px-3 py-2 border border-slate-200 rounded-lg" placeholder="Nome do paciente" />
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  placeholder="Nome do paciente"
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">CPF</label>
-                <input type="text" className="w-full px-3 py-2 border border-slate-200 rounded-lg" placeholder="000.000.000-00" />
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  placeholder="000.000.000-00"
+                />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Descrição do Serviço</label>
-                <textarea className="w-full px-3 py-2 border border-slate-200 rounded-lg" rows={3} placeholder="Ex: 10 sessões de Fisioterapia Motora"></textarea>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Descrição do Serviço
+                </label>
+                <textarea
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  rows={3}
+                  placeholder="Ex: 10 sessões de Fisioterapia Motora"
+                ></textarea>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1">Data</label>
-                  <input type="date" className="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+                  <input
+                    type="date"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Valor (R$)</label>
-                  <input type="number" className="w-full px-3 py-2 border border-slate-200 rounded-lg" placeholder="0,00" />
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Valor (R$)
+                  </label>
+                  <input
+                    type="number"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
+                    placeholder="0,00"
+                  />
                 </div>
               </div>
             </div>
             <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
-              <button 
+              <button
                 onClick={() => setIsModalOpen(false)}
                 className="px-4 py-2 text-slate-600 font-medium hover:bg-slate-200 rounded-lg transition-colors"
               >
                 Cancelar
               </button>
-              <button 
+              <button
                 onClick={() => {
-                  alert('Recibo gerado com sucesso!');
+                  alert("Recibo gerado com sucesso!");
                   setIsModalOpen(false);
                 }}
                 className="px-4 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors"

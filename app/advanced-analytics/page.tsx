@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import AdvancedAnalytics from '../../components/AdvancedAnalytics';
+import AdvancedAnalytics from "../../components/AdvancedAnalytics";
 
 export default function AdvancedAnalyticsPage() {
   return (

@@ -1,7 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { MessageCircleIcon, XIcon, SendIcon, UsersIcon } from './Icons';
+import type React from "react";
+import { useState } from "react";
+import { MessageCircleIcon, SendIcon, UsersIcon, XIcon } from "./Icons";
 
 interface Message {
   id: string;
@@ -12,16 +13,28 @@ interface Message {
 }
 
 const MOCK_MESSAGES: Message[] = [
-  { id: '1', senderId: '2', senderName: 'Dra. Ana (Fisio)', text: 'Oi, alguém pode cobrir meu horário das 14h amanhã?', timestamp: new Date(Date.now() - 3600000) },
-  { id: '2', senderId: '3', senderName: 'Carlos (Recepção)', text: 'Eu aviso os pacientes se precisar remarcar.', timestamp: new Date(Date.now() - 1800000) },
+  {
+    id: "1",
+    senderId: "2",
+    senderName: "Dra. Ana (Fisio)",
+    text: "Oi, alguém pode cobrir meu horário das 14h amanhã?",
+    timestamp: new Date(Date.now() - 3600000),
+  },
+  {
+    id: "2",
+    senderId: "3",
+    senderName: "Carlos (Recepção)",
+    text: "Eu aviso os pacientes se precisar remarcar.",
+    timestamp: new Date(Date.now() - 1800000),
+  },
 ];
 
-const CURRENT_USER_ID = '1';
+const CURRENT_USER_ID = "1";
 
 export default function InternalChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(MOCK_MESSAGES);
-  const [newMessage, setNewMessage] = useState('');
+  const [newMessage, setNewMessage] = useState("");
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,13 +43,13 @@ export default function InternalChat() {
     const msg: Message = {
       id: Math.random().toString(),
       senderId: CURRENT_USER_ID,
-      senderName: 'Você',
+      senderName: "Você",
       text: newMessage,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
 
     setMessages([...messages, msg]);
-    setNewMessage('');
+    setNewMessage("");
   };
 
   return (
@@ -44,7 +57,7 @@ export default function InternalChat() {
       {/* Floating Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className={`fixed bottom-6 right-24 w-14 h-14 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary/90 transition-transform hover:scale-105 z-40 ${isOpen ? 'hidden' : 'flex'}`}
+        className={`fixed bottom-6 right-24 w-14 h-14 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary/90 transition-transform hover:scale-105 z-40 ${isOpen ? "hidden" : "flex"}`}
       >
         <MessageCircleIcon className="w-6 h-6" />
         <span className="absolute top-0 right-0 w-3 h-3 bg-red-500 border-2 border-white rounded-full"></span>
@@ -59,7 +72,10 @@ export default function InternalChat() {
               <UsersIcon className="w-5 h-5" />
               <h3 className="font-bold">Chat da Equipe</h3>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-white/80 hover:text-white transition-colors">
+            <button
+              onClick={() => setIsOpen(false)}
+              className="text-white/80 hover:text-white transition-colors"
+            >
               <XIcon className="w-5 h-5" />
             </button>
           </div>
@@ -69,9 +85,14 @@ export default function InternalChat() {
             {messages.map((msg) => {
               const isMe = msg.senderId === CURRENT_USER_ID;
               return (
-                <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                  <span className="text-[10px] text-slate-400 mb-1 px-1">{msg.senderName} • {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                  <div className={`px-4 py-2 rounded-2xl max-w-[85%] text-sm ${isMe ? 'bg-primary text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-tl-sm'}`}>
+                <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
+                  <span className="text-[10px] text-slate-400 mb-1 px-1">
+                    {msg.senderName} •{" "}
+                    {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                  <div
+                    className={`px-4 py-2 rounded-2xl max-w-[85%] text-sm ${isMe ? "bg-primary text-white rounded-tr-sm" : "bg-white border border-slate-200 text-slate-700 rounded-tl-sm"}`}
+                  >
                     {msg.text}
                   </div>
                 </div>

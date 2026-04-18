@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import BirthdaysReport from '../../../components/BirthdaysReport';
+import BirthdaysReport from "../../../components/BirthdaysReport";
 
 export default function BirthdaysPage() {
   return (

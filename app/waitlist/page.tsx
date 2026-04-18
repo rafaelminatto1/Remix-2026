@@ -1,12 +1,10 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import Waitlist from '../../components/Waitlist';
+import Waitlist from "../../components/Waitlist";
 
 interface WaitlistPageProps {
-    onNewEntry?: () => void;
-    lastUpdate?: number;
+  onNewEntry?: () => void;
+  lastUpdate?: number;
 }
 
 export default function WaitlistPage({ onNewEntry, lastUpdate }: WaitlistPageProps) {

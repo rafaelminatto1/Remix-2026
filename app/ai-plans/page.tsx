@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import AiTreatmentPlanner from '../../components/AiTreatmentPlanner';
+import AiTreatmentPlanner from "../../components/AiTreatmentPlanner";
 
 export default function AiPlansPage() {
   return (

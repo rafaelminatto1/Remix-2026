@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import HolidaysManager from '../../components/HolidaysManager';
+import HolidaysManager from "../../components/HolidaysManager";
 
 export default function HolidaysPage() {
   return (

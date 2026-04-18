@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import GoalsLibrary from '../../components/GoalsLibrary';
+import GoalsLibrary from "../../components/GoalsLibrary";
 
 export default function GoalsPage() {
   return (

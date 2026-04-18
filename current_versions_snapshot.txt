@@ -1,0 +1,35 @@
+fisioflow-dashboard@0.0.0 /home/rafael/Documentos/REMIX/FisioFlow-Remix
+├── @dataconnect/generated@1.0.0 -> ./src/dataconnect-generated
+├── @genkit-ai/ai@1.32.0
+├── @genkit-ai/core@1.32.0
+├── @genkit-ai/express@1.32.0
+├── @genkit-ai/firebase@1.32.0
+├── @genkit-ai/vertexai@1.32.0
+├── @google/genai@1.46.0
+├── @google/generative-ai@0.24.1
+├── @hello-pangea/dnd@18.0.1
+├── @hookform/resolvers@3.9.0
+├── @mediapipe/camera_utils@0.3.1675466862
+├── @mediapipe/pose@0.5.1675469404
+├── @types/node@22.19.15
+├── @vitejs/plugin-react@5.2.0
+├── date-fns@4.1.0
+├── firebase@11.10.0
+├── genkit@1.32.0
+├── jspdf-autotable@5.0.7
+├── jspdf@4.2.1
+├── lucide-react@0.424.0
+├── next@14.2.5
+├── react-dom@18.2.0
+├── react-hook-form@7.51.0
+├── react-quill@2.0.0
+├── react-webcam@7.2.0
+├── react@18.2.0
+├── recharts@2.12.7
+├── sonner@2.0.7
+├── typescript@5.8.3
+├── uuid@10.0.0
+├── vite@8.0.8
+├── xlsx@0.18.5
+└── zod@3.23.8 overridden
+

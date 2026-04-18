@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import ReceptionDesk from '../../components/ReceptionDesk';
+import ReceptionDesk from "../../components/ReceptionDesk";
 
 export default function ReceptionPage() {
   return (

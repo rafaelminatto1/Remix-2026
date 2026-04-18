@@ -1,0 +1,11 @@
+specVersion: "v1"
+serviceId: "fisio-flow-dc"
+location: "southamerica-east1"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "fisioflow_ai_db"
+      cloudSql:
+        instanceId: "fisio-flow-dc-fdc"
+connectorDirs: ["./connector"]

@@ -1,0 +1,509 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ────────────────────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.role == 'admin';
+    }
+
+    function clinicIdFromToken() {
+      return request.auth.token.clinicId;
+    }
+
+    function belongsToClinic(clinicId) {
+      return signedIn() && (
+        clinicIdFromToken() == clinicId ||
+        getUserData().clinicId == clinicId
+      );
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function canReadClinicDoc() {
+      return signedIn() && (
+        isAdmin() ||
+        resource.data.clinicId == null ||
+        belongsToClinic(resource.data.clinicId)
+      );
+    }
+
+    function canCreateClinicDoc() {
+      return signedIn() &&
+        request.resource.data.clinicId != null &&
+        (isAdmin() || belongsToClinic(request.resource.data.clinicId));
+    }
+
+    function canUpdateClinicDoc() {
+      return signedIn() && (
+        isAdmin() ||
+        (
+          resource.data.clinicId != null &&
+          request.resource.data.clinicId == resource.data.clinicId &&
+          belongsToClinic(resource.data.clinicId)
+        )
+      );
+    }
+
+    // ─── Users ───────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+
+      // FCM tokens sub-collection
+      match /fcmTokens/{tokenId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // ─── Patients ────────────────────────────────────────────────────────────
+    match /patients/{patientId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow create: if signedIn() &&
+        request.resource.data.clinicId != null &&
+        request.resource.data.name != null &&
+        belongsToClinic(request.resource.data.clinicId);
+      allow update: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ─── Appointments ─────────────────────────────────────────────────────────
+    match /appointments/{appointmentId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow create: if signedIn() &&
+        request.resource.data.clinicId != null &&
+        request.resource.data.patientId != null &&
+        belongsToClinic(request.resource.data.clinicId);
+      allow update: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ─── Evolutions / Sessions ───────────────────────────────────────────────
+    match /evolutions/{docId} {
+      allow read, update, delete: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(get(/databases/$(database)/documents/patients/$(resource.data.patientId)).data.clinicId)
+      );
+      allow create: if signedIn() &&
+        request.resource.data.patientId != null &&
+        (
+          isAdmin() ||
+          belongsToClinic(get(/databases/$(database)/documents/patients/$(request.resource.data.patientId)).data.clinicId)
+        );
+    }
+
+    match /sessions/{docId} {
+      allow read, update, delete: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(get(/databases/$(database)/documents/patients/$(resource.data.patientId)).data.clinicId)
+      );
+      allow create: if signedIn() &&
+        request.resource.data.patientId != null &&
+        (
+          isAdmin() ||
+          belongsToClinic(get(/databases/$(database)/documents/patients/$(request.resource.data.patientId)).data.clinicId)
+        );
+    }
+
+    // ─── Evolution Files ──────────────────────────────────────────────────────
+    match /evolutionFiles/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Prescriptions / Files ───────────────────────────────────────────────
+    match /prescriptions/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    match /files/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Annotations ─────────────────────────────────────────────────────────
+    match /annotations/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Analysis / Postural ──────────────────────────────────────────────────
+    match /analysis/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    match /postural/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Anamnese ─────────────────────────────────────────────────────────────
+    match /anamnese_forms/{formId} {
+      allow read: if true; // público para o paciente preencher
+      allow write: if signedIn() && (
+        isAdmin() ||
+        (request.resource.data.clinicId != null &&
+         belongsToClinic(request.resource.data.clinicId))
+      );
+    }
+
+    match /anamnese_responses/{responseId} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['formId', 'patientId', 'answers', 'submittedAt']) &&
+        request.resource.data.formId is string &&
+        request.resource.data.patientId is string &&
+        request.resource.data.answers is map;
+      allow read, update, delete: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(get(/databases/$(database)/documents/patients/$(resource.data.patientId)).data.clinicId)
+      );
+    }
+
+    // ─── Notification Queue ───────────────────────────────────────────────────
+    match /notificationQueue/{notifId} {
+      allow create: if signedIn() &&
+        request.resource.data.clinicId != null &&
+        belongsToClinic(request.resource.data.clinicId);
+      // Cloud Functions usam Admin SDK — bypass rules
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ─── Waitlist ─────────────────────────────────────────────────────────────
+    match /waitlist/{docId} {
+      allow read, write: if signedIn() && (
+        isAdmin() ||
+        (resource != null && belongsToClinic(resource.data.clinicId)) ||
+        (request.resource != null && belongsToClinic(request.resource.data.clinicId))
+      );
+    }
+
+    // ─── Financial / Transactions / Billing ──────────────────────────────────
+    match /financial/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+    match /bankAccounts/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+    match /transactions/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+    match /billing/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Stock ───────────────────────────────────────────────────────────────
+    match /stock/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Staff ───────────────────────────────────────────────────────────────
+    match /staff/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Providers ───────────────────────────────────────────────────────────
+    match /providers/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Configuração da clínica (leitura para membros, escrita admin) ────────
+    match /services/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if isAdmin() || canCreateClinicDoc();
+      allow update: if isAdmin() || canUpdateClinicDoc();
+      allow delete: if isAdmin();
+    }
+    match /packages/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if isAdmin() || canCreateClinicDoc();
+      allow update: if isAdmin() || canUpdateClinicDoc();
+      allow delete: if isAdmin();
+    }
+    match /exercises/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+    match /equipment/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if isAdmin() || canCreateClinicDoc();
+      allow update: if isAdmin() || canUpdateClinicDoc();
+      allow delete: if isAdmin();
+    }
+    match /templates/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+    match /protocols/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+    match /formTemplates/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    // ─── Forms (FormBuilder) ──────────────────────────────────────────────────
+    match /forms/{docId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        resource.data.clinicId == null ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow create, update: if signedIn() && (
+        isAdmin() ||
+        (request.resource.data.clinicId != null &&
+         belongsToClinic(request.resource.data.clinicId))
+      );
+      allow delete: if isAdmin() || (
+        signedIn() && belongsToClinic(resource.data.clinicId)
+      );
+    }
+
+    // ─── Tasks (TaskBoard) ────────────────────────────────────────────────────
+    match /tasks/{docId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow create: if signedIn() &&
+        request.resource.data.clinicId != null &&
+        belongsToClinic(request.resource.data.clinicId);
+      allow update: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow delete: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+    }
+
+    // ─── CRM / Leads ──────────────────────────────────────────────────────────
+    match /leads/{docId} {
+      allow read: if signedIn() && (
+        isAdmin() ||
+        (resource != null && belongsToClinic(resource.data.clinicId))
+      );
+      allow create: if
+        request.resource.data.clinicId != null &&
+        request.resource.data.name is string &&
+        request.resource.data.phone is string &&
+        request.resource.data.keys().hasOnly([
+          'clinicId', 'name', 'phone', 'phoneNormalized', 'interest',
+          'source', 'createdAt', 'status', 'notes', 'tags'
+        ]);
+      allow update: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(resource.data.clinicId)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // ─── Gamification ─────────────────────────────────────────────────────────
+    match /gamification/{docId} {
+      allow read, update, delete: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(get(/databases/$(database)/documents/patients/$(docId)).data.clinicId)
+      );
+      allow create: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(get(/databases/$(database)/documents/patients/$(docId)).data.clinicId)
+      );
+    }
+
+    match /point_logs/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc();
+      allow update, delete: if isAdmin();
+    }
+
+    // ─── Pain logs (portal do paciente — sem auth) ────────────────────────────
+    match /pain_logs/{docId} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['patientId', 'level', 'date', 'createdAt']) &&
+        request.resource.data.patientId is string &&
+        request.resource.data.level is int &&
+        request.resource.data.level >= 0 &&
+        request.resource.data.level <= 10;
+      allow read: if signedIn();
+    }
+
+    match /patient_sessions/{docId} {
+      allow read, update, delete: if signedIn() && (
+        isAdmin() ||
+        belongsToClinic(get(/databases/$(database)/documents/patients/$(resource.data.patientId)).data.clinicId)
+      );
+      allow create: if signedIn() &&
+        request.resource.data.patientId != null &&
+        (
+          isAdmin() ||
+          belongsToClinic(get(/databases/$(database)/documents/patients/$(request.resource.data.patientId)).data.clinicId)
+        );
+    }
+
+    match /ai_insights/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc() &&
+        request.resource.data.is_ai_generated == true &&
+        request.resource.data.confirmed_by_pro == false;
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    match /clinical_ai_analyses/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc() &&
+        request.resource.data.is_ai_generated == true &&
+        request.resource.data.confirmed_by_pro == false;
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    match /clinical_evolutions/{docId} {
+      allow read: if canReadClinicDoc();
+      allow create: if canCreateClinicDoc() &&
+        request.resource.data.is_ai_generated == true &&
+        request.resource.data.confirmed_by_pro == false;
+      allow update: if canUpdateClinicDoc();
+      allow delete: if isAdmin() || canUpdateClinicDoc();
+    }
+
+    match /whatsapp_audit/{docId} {
+      allow read: if canReadClinicDoc();
+      allow write: if false;
+    }
+
+    // ─── Mail (Firebase Extension Trigger Email) ──────────────────────────────
+    match /mail/{docId} {
+      allow create: if signedIn();
+      allow read: if isAdmin();
+    }
+
+    // ─── Omnichannel CRM ──────────────────────────────────────────────────────
+    match /conversations/{convId} {
+      allow read, write: if signedIn() && (
+        isAdmin() ||
+        (resource != null && belongsToClinic(resource.data.clinicId)) ||
+        (request.resource != null && belongsToClinic(request.resource.data.clinicId))
+      );
+
+      match /messages/{msgId} {
+        allow read, write: if signedIn() && (
+          isAdmin() ||
+          belongsToClinic(get(/databases/$(database)/documents/conversations/$(convId)).data.clinicId)
+        );
+      }
+    }
+
+    match /automations/{docId} {
+      allow read, write: if signedIn() && (
+        isAdmin() ||
+        (resource != null && belongsToClinic(resource.data.clinicId)) ||
+        (request.resource != null && belongsToClinic(request.resource.data.clinicId))
+      );
+    }
+
+    // ─── Stripe (Firebase Extension invertase/firestore-stripe-payments) ────
+    match /products/{id} {
+      allow read: if signedIn();
+      match /prices/{id} {
+        allow read: if signedIn();
+      }
+      match /tax_rates/{id} {
+        allow read: if signedIn();
+      }
+    }
+
+    match /customers/{uid} {
+      allow read, write: if isOwner(uid);
+      match /checkout_sessions/{id} {
+        allow read, write: if isOwner(uid);
+      }
+      match /subscriptions/{id} {
+        allow read: if isOwner(uid);
+      }
+      match /payments/{id} {
+        allow read: if isOwner(uid);
+      }
+    }
+
+    // ─── Audit Logs (LGPD compliance) ────────────────────────────────────────
+    // Imutável: clientes só podem criar; admins podem ler; ninguém pode apagar
+    match /audit_logs/{logId} {
+      allow create: if signedIn() &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.action is string &&
+        request.resource.data.clinicId is string;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+  }
+}

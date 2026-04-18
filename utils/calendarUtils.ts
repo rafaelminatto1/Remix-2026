@@ -7,31 +7,43 @@ interface CalendarEventParams {
 }
 
 const formatDateForGoogle = (isoDate: string): string => {
-  return isoDate.replace(/-|:|\.\d+/g, '');
+  return isoDate.replace(/-|:|\.\d+/g, "");
 };
 
-export const getGoogleCalendarLink = ({ title, startTime, endTime, description, location }: CalendarEventParams): string => {
+export const getGoogleCalendarLink = ({
+  title,
+  startTime,
+  endTime,
+  description,
+  location,
+}: CalendarEventParams): string => {
   const start = formatDateForGoogle(startTime);
   const end = formatDateForGoogle(endTime);
-  
+
   const params = new URLSearchParams({
-    action: 'TEMPLATE',
+    action: "TEMPLATE",
     text: title,
     dates: `${start}/${end}`,
-    details: description || '',
-    location: location || ''
+    details: description || "",
+    location: location || "",
   });
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 };
 
-export const getOutlookCalendarLink = ({ title, startTime, endTime, description, location }: CalendarEventParams): string => {
+export const getOutlookCalendarLink = ({
+  title,
+  startTime,
+  endTime,
+  description,
+  location,
+}: CalendarEventParams): string => {
   const params = new URLSearchParams({
     subject: title,
     startdt: startTime,
     enddt: endTime,
-    body: description || '',
-    location: location || ''
+    body: description || "",
+    location: location || "",
   });
 
   return `https://outlook.office.com/calendar/0/deeplink/compose?${params.toString()}`;

@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import AccountsManager from '../../../components/AccountsManager';
+import AccountsManager from "../../../components/AccountsManager";
 
 export default function AccountsPage() {
   return (

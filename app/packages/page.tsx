@@ -1,12 +1,10 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import PackagesList from '../../components/PackagesList';
+import PackagesList from "../../components/PackagesList";
 
 interface PackagesPageProps {
-    onNewPackage?: () => void;
-    lastUpdate?: number;
+  onNewPackage?: () => void;
+  lastUpdate?: number;
 }
 
 export default function PackagesPage({ onNewPackage, lastUpdate }: PackagesPageProps) {

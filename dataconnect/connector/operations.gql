@@ -1,0 +1,324 @@
+# ============================================================
+# PatientAnalysis
+# ============================================================
+
+mutation createAnalysis(
+  $clinicId: String!
+  $patientId: String!
+  $analysisType: String
+  $diagnosis: String
+  $treatment: String
+  $analysisResult: String
+  $confidenceScore: Float
+) @auth(expr: "auth != null") {
+  patientAnalysis_insert(
+    data: {
+      clinicId: $clinicId
+      patientId: $patientId
+      analysisType: $analysisType
+      diagnosis: $diagnosis
+      suggestedTreatment: $treatment
+      analysisResult: $analysisResult
+      confidenceScore: $confidenceScore
+    }
+  )
+}
+
+query getAnalyses($patientId: String!) @auth(expr: "auth != null") {
+  patientAnalyses(
+    where: { patientId: { eq: $patientId } }
+    orderBy: [{ createdAt: DESC }]
+    limit: 20
+  ) {
+    id
+    analysisType
+    diagnosis
+    suggestedTreatment
+    analysisResult
+    confidenceScore
+    createdAt
+  }
+}
+
+query getAnalysesByClinic($clinicId: String!, $analysisType: String) @auth(expr: "auth != null") {
+  patientAnalyses(
+    where: { clinicId: { eq: $clinicId }, analysisType: { eq: $analysisType } }
+    orderBy: [{ createdAt: DESC }]
+    limit: 50
+  ) {
+    id
+    patientId
+    analysisType
+    diagnosis
+    confidenceScore
+    createdAt
+  }
+}
+
+# ============================================================
+# PatientEvolution (SOAP)
+# ============================================================
+
+mutation createEvolution(
+  $patientId: String!
+  $clinicId: String!
+  $physioId: String!
+  $subjective: String
+  $objective: String
+  $assessment: String
+  $plan: String
+  $rawTranscript: String
+  $aiGenerated: Boolean
+  $posturalScore: Float
+  $painLevel: Int
+  $sessionDate: Date
+  $durationMinutes: Int
+) @auth(expr: "auth != null") {
+  patientEvolution_insert(
+    data: {
+      patientId: $patientId
+      clinicId: $clinicId
+      physioId: $physioId
+      subjective: $subjective
+      objective: $objective
+      assessment: $assessment
+      plan: $plan
+      rawTranscript: $rawTranscript
+      aiGenerated: $aiGenerated
+      posturalScore: $posturalScore
+      painLevel: $painLevel
+      sessionDate: $sessionDate
+      durationMinutes: $durationMinutes
+    }
+  )
+}
+
+mutation updateEvolution(
+  $id: UUID!
+  $subjective: String
+  $objective: String
+  $assessment: String
+  $plan: String
+  $reviewedByPhysio: Boolean
+) @auth(expr: "auth != null") {
+  patientEvolution_update(
+    id: $id
+    data: {
+      subjective: $subjective
+      objective: $objective
+      assessment: $assessment
+      plan: $plan
+      reviewedByPhysio: $reviewedByPhysio
+    }
+  )
+}
+
+query getEvolutions($patientId: String!) @auth(expr: "auth != null") {
+  patientEvolutions(
+    where: { patientId: { eq: $patientId } }
+    orderBy: [{ createdAt: DESC }]
+    limit: 50
+  ) {
+    id
+    subjective
+    objective
+    assessment
+    plan
+    posturalScore
+    painLevel
+    aiGenerated
+    reviewedByPhysio
+    sessionDate
+    durationMinutes
+    createdAt
+  }
+}
+
+query getEvolutionStats($clinicId: String!) @auth(expr: "auth != null") {
+  patientEvolutions_aggregate(where: { clinicId: { eq: $clinicId } }) {
+    count
+    avg {
+      painLevel
+      posturalScore
+      durationMinutes
+    }
+  }
+}
+
+# ============================================================
+# TreatmentProtocol
+# ============================================================
+
+mutation createProtocol(
+  $clinicId: String!
+  $patientId: String!
+  $physioId: String!
+  $title: String!
+  $diagnosis: String
+  $objectives: String
+  $techniques: String
+  $frequency: String
+  $durationWeeks: Int
+  $homeExercises: String
+  $aiGenerated: Boolean
+) @auth(expr: "auth != null") {
+  treatmentProtocol_insert(
+    data: {
+      clinicId: $clinicId
+      patientId: $patientId
+      physioId: $physioId
+      title: $title
+      diagnosis: $diagnosis
+      objectives: $objectives
+      techniques: $techniques
+      frequency: $frequency
+      durationWeeks: $durationWeeks
+      homeExercises: $homeExercises
+      aiGenerated: $aiGenerated
+    }
+  )
+}
+
+query getProtocols($patientId: String!) @auth(expr: "auth != null") {
+  treatmentProtocols(where: { patientId: { eq: $patientId } }, orderBy: [{ createdAt: DESC }]) {
+    id
+    title
+    diagnosis
+    frequency
+    durationWeeks
+    status
+    aiGenerated
+    createdAt
+  }
+}
+
+# ============================================================
+# ChurnRiskPrediction
+# ============================================================
+
+mutation createChurnPrediction(
+  $clinicId: String!
+  $patientId: String!
+  $riskScore: Float!
+  $riskLevel: String!
+  $factors: String
+  $recommendedActions: String
+) @auth(expr: "auth != null") {
+  churnRiskPrediction_insert(
+    data: {
+      clinicId: $clinicId
+      patientId: $patientId
+      riskScore: $riskScore
+      riskLevel: $riskLevel
+      factors: $factors
+      recommendedActions: $recommendedActions
+    }
+  )
+}
+
+query getHighRiskPatients($clinicId: String!) @auth(expr: "auth != null") {
+  churnRiskPredictions(
+    where: {
+      clinicId: { eq: $clinicId }
+      resolved: { eq: false }
+      riskLevel: { in: ["high", "critical"] }
+    }
+    orderBy: [{ riskScore: DESC }]
+    limit: 20
+  ) {
+    id
+    patientId
+    riskScore
+    riskLevel
+    factors
+    recommendedActions
+    predictedAt
+  }
+}
+
+# ============================================================
+# PosturalAnalysisSession
+# ============================================================
+
+mutation createPosturalSession(
+  $clinicId: String!
+  $patientId: String!
+  $physioId: String!
+  $imageUrls: String
+  $landmarks: String
+  $angles: String
+  $deviations: String
+  $score: Float
+  $reportText: String
+  $recommendations: String
+) @auth(expr: "auth != null") {
+  posturalAnalysisSession_insert(
+    data: {
+      clinicId: $clinicId
+      patientId: $patientId
+      physioId: $physioId
+      imageUrls: $imageUrls
+      landmarks: $landmarks
+      angles: $angles
+      deviations: $deviations
+      score: $score
+      reportText: $reportText
+      recommendations: $recommendations
+    }
+  )
+}
+
+query getPosturalHistory($patientId: String!) @auth(expr: "auth != null") {
+  posturalAnalysisSessions(
+    where: { patientId: { eq: $patientId } }
+    orderBy: [{ createdAt: DESC }]
+    limit: 10
+  ) {
+    id
+    score
+    deviations
+    reportText
+    createdAt
+  }
+}
+
+# ============================================================
+# ExecutiveInsight
+# ============================================================
+
+mutation upsertExecutiveInsight(
+  $clinicId: String!
+  $insightType: String!
+  $period: String!
+  $content: String!
+  $metadata: String
+) @auth(expr: "auth != null") {
+  executiveInsight_insert(
+    data: {
+      clinicId: $clinicId
+      insightType: $insightType
+      period: $period
+      content: $content
+      metadata: $metadata
+    }
+  )
+}
+
+query getLatestInsight($clinicId: String!, $insightType: String!, $period: String!)
+@auth(expr: "auth != null") {
+  executiveInsights(
+    where: {
+      clinicId: { eq: $clinicId }
+      insightType: { eq: $insightType }
+      period: { eq: $period }
+    }
+    orderBy: [{ generatedAt: DESC }]
+    limit: 1
+  ) {
+    id
+    content
+    metadata
+    generatedAt
+    validUntil
+  }
+}

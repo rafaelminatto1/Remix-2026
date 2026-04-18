@@ -1,34 +1,32 @@
+"use client";
 
-'use client';
-
-import React, { useState } from 'react';
-import { useRouter } from '../hooks/useRouter';
-import { 
-  LayoutDashboardIcon, 
-  CalendarIcon, 
-  UsersIcon, 
-  WalletIcon, 
-  SettingsIcon, 
-  LogOutIcon,
-  ScanEyeIcon,
-  SparklesIcon,
+import type React from "react";
+import { useState } from "react";
+import { useRouter } from "../hooks/useRouter";
+import {
   ActivityIcon,
-  XIcon,
+  BarChartIcon,
+  BookOpenIcon,
+  BoxIcon,
+  CalendarIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  VideoIcon,
   ClipboardListIcon,
-  TargetIcon,
-  PackageIcon,
-  BoxIcon,
-  TruckIcon,
-  TrophyIcon,
-  MessageCircleIcon,
   FileTextIcon,
+  LayoutDashboardIcon,
+  LogOutIcon,
+  MessageCircleIcon,
+  ScanEyeIcon,
+  SettingsIcon,
   ShieldIcon,
-  BarChartIcon,
-  BookOpenIcon
-} from './Icons';
+  SparklesIcon,
+  TargetIcon,
+  TrophyIcon,
+  UsersIcon,
+  VideoIcon,
+  WalletIcon,
+  XIcon,
+} from "./Icons";
 
 interface SidebarProps {
   className?: string;
@@ -53,120 +51,133 @@ interface MenuSection {
 
 const MENU_STRUCTURE: MenuSection[] = [
   {
-    title: 'PRINCIPAL',
+    title: "PRINCIPAL",
     items: [
-      { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboardIcon },
-      { id: 'agenda', label: 'Agenda', icon: CalendarIcon },
-      { id: 'patients', label: 'Pacientes', icon: UsersIcon },
-      { id: 'tasks', label: 'Tarefas (Boards)', icon: ClipboardListIcon },
-    ]
+      { id: "dashboard", label: "Dashboard", icon: LayoutDashboardIcon },
+      { id: "agenda", label: "Agenda", icon: CalendarIcon },
+      { id: "patients", label: "Pacientes", icon: UsersIcon },
+      { id: "tasks", label: "Tarefas (Boards)", icon: ClipboardListIcon },
+    ],
   },
   {
-    title: 'ÁREA CLÍNICA',
+    title: "ÁREA CLÍNICA",
     items: [
-      { id: 'telemedicine', label: 'Telemedicina', icon: VideoIcon },
-      { id: 'analysis/postural', label: 'Avaliação Postural', icon: ScanEyeIcon },
-      { id: 'clinical-tests', label: 'Testes Clínicos', icon: ClipboardListIcon },
-      { id: 'wiki', label: 'Wiki / Artigos', icon: BookOpenIcon },
-      { id: 'ai-plans', label: 'Planos Tratamento', icon: SparklesIcon },
-      { id: 'workouts', label: 'Monitor Remoto', icon: ActivityIcon },
-      { id: 'waitlist', label: 'Lista de Espera', icon: ClipboardListIcon },
-    ]
+      { id: "telemedicine", label: "Telemedicina", icon: VideoIcon },
+      { id: "analysis/postural", label: "Avaliação Postural", icon: ScanEyeIcon },
+      { id: "clinical-tests", label: "Testes Clínicos", icon: ClipboardListIcon },
+      { id: "wiki", label: "Wiki / Artigos", icon: BookOpenIcon },
+      { id: "protocols", label: "Protocolos de IA", icon: ActivityIcon },
+      { id: "ai-plans", label: "Planos Tratamento", icon: SparklesIcon },
+      { id: "workouts", label: "Monitor Remoto", icon: ActivityIcon },
+      { id: "waitlist", label: "Lista de Espera", icon: ClipboardListIcon },
+    ],
   },
   {
-    title: 'GESTÃO & FINANCEIRO',
+    title: "GESTÃO & FINANCEIRO",
     items: [
-      { 
-        id: 'financial-group', 
-        label: 'Financeiro', 
+      {
+        id: "financial-group",
+        label: "Financeiro",
         icon: WalletIcon,
         subItems: [
-          { id: 'financial', label: 'Visão Geral' },
-          { id: 'financial/cashflow', label: 'Fluxo de Caixa' },
-          { id: 'financial/dre', label: 'DRE' },
-          { id: 'financial/payables-receivables', label: 'A Pagar / Receber' },
-          { id: 'financial/receipts', label: 'Recibos & Notas' },
-          { id: 'financial/accounts', label: 'Contas Bancárias' },
-          { id: 'financial/billing', label: 'Faturamento TISS' },
-          { id: 'financial/simulator', label: 'Simulador Preços' },
-        ]
+          { id: "financial", label: "Visão Geral" },
+          { id: "financial/cashflow", label: "Fluxo de Caixa" },
+          { id: "financial/dre", label: "DRE" },
+          { id: "financial/payables-receivables", label: "A Pagar / Receber" },
+          { id: "financial/receipts", label: "Recibos & Notas" },
+          { id: "financial/accounts", label: "Contas Bancárias" },
+          { id: "financial/simulator", label: "Simulador Preços" },
+        ],
       },
-      { 
-        id: 'crm-group', 
-        label: 'CRM & Vendas', 
+      {
+        id: "crm-group",
+        label: "CRM & Vendas",
         icon: TargetIcon,
         subItems: [
-          { id: 'crm', label: 'Pipeline de Vendas' },
-          { id: 'crm/whatsapp', label: 'WhatsApp CRM' },
-          { id: 'crm/dashboard', label: 'Relatórios Comerciais' },
-        ]
+          { id: "crm", label: "Pipeline de Vendas" },
+          { id: "crm/whatsapp", label: "WhatsApp CRM" },
+          { id: "crm/dashboard", label: "Relatórios Comerciais" },
+        ],
       },
-      { id: 'stock', label: 'Estoque', icon: BoxIcon },
-      { id: 'staff', label: 'Equipe & RH', icon: UsersIcon },
-    ]
+      { id: "stock", label: "Estoque", icon: BoxIcon },
+      { id: "staff", label: "Equipe & RH", icon: UsersIcon },
+    ],
   },
   {
-    title: 'ENGAJAMENTO',
+    title: "ENGAJAMENTO",
     items: [
-      { id: 'communications', label: 'Marketing', icon: MessageCircleIcon },
-      { id: 'gamification', label: 'Gamification', icon: TrophyIcon },
-      { id: 'events', label: 'Eventos & Aulas', icon: CalendarIcon },
-    ]
+      { id: "communications", label: "Marketing", icon: MessageCircleIcon },
+      { id: "gamification", label: "Gamification", icon: TrophyIcon },
+      { id: "events", label: "Eventos & Aulas", icon: CalendarIcon },
+    ],
   },
   {
-    title: 'CADASTROS',
+    title: "CADASTROS",
     items: [
       {
-        id: 'registers-group',
-        label: 'Tabelas Auxiliares',
+        id: "registers-group",
+        label: "Tabelas Auxiliares",
         icon: FileTextIcon,
         subItems: [
-          { id: 'services', label: 'Serviços' },
-          { id: 'packages', label: 'Pacotes' },
-          { id: 'exercises', label: 'Exercícios' },
-          { id: 'equipments', label: 'Equipamentos' },
-          { id: 'providers', label: 'Fornecedores' },
-          { id: 'forms', label: 'Fichas Avaliação' },
-          { id: 'templates', label: 'Templates Texto' },
-          { id: 'goals', label: 'Objetivos Padrão' },
-          { id: 'contracts', label: 'Contratos' },
-          { id: 'documents', label: 'Documentos' },
-          { id: 'holidays', label: 'Feriados' },
-          { id: 'reports/assessment-templates', label: 'Modelos Avaliação' },
-        ]
-      }
-    ]
+          { id: "services", label: "Serviços" },
+          { id: "packages", label: "Pacotes" },
+          { id: "exercises", label: "Exercícios" },
+          { id: "equipments", label: "Equipamentos" },
+          { id: "providers", label: "Fornecedores" },
+          { id: "forms", label: "Fichas Avaliação" },
+          { id: "anamnese", label: "Anamnese Digital" },
+          { id: "templates", label: "Templates Texto" },
+          { id: "goals", label: "Objetivos Padrão" },
+          { id: "contracts", label: "Contratos" },
+          { id: "documents", label: "Documentos" },
+          { id: "holidays", label: "Feriados" },
+          { id: "reports/assessment-templates", label: "Modelos Avaliação" },
+        ],
+      },
+    ],
   },
   {
-    title: 'INTELIGÊNCIA',
+    title: "INTELIGÊNCIA",
     items: [
       {
-        id: 'reports-group',
-        label: 'Relatórios',
+        id: "reports-group",
+        label: "Relatórios",
         icon: BarChartIcon,
         subItems: [
-          { id: 'reports/executive', label: 'Executivo' },
-          { id: 'reports/managerial', label: 'Gerencial' },
-          { id: 'reports/clinical', label: 'Clínico' },
-          { id: 'reports/performance', label: 'Produtividade' },
-          { id: 'reports/attendance', label: 'Faltas / No-Show' },
-          { id: 'reports/birthdays', label: 'Aniversariantes' },
-        ]
+          { id: "reports/executive", label: "Executivo" },
+          { id: "reports/managerial", label: "Gerencial" },
+          { id: "reports/clinical", label: "Clínico" },
+          { id: "reports/performance", label: "Produtividade" },
+          { id: "reports/attendance", label: "Faltas / No-Show" },
+          { id: "reports/birthdays", label: "Aniversariantes" },
+          { id: "reports/delinquency", label: "Inadimplência" },
+        ],
       },
-      { id: 'monitoring', label: 'Status Sistema', icon: ActivityIcon },
-    ]
-  }
+      { id: "monitoring", label: "Status Sistema", icon: ActivityIcon },
+    ],
+  },
 ];
 
-const Sidebar: React.FC<SidebarProps> = ({ className, currentPage, onNavigate, onClose, isCollapsed, onToggleCollapse }) => {
-  const [expandedItems, setExpandedItems] = useState<string[]>(['financial-group', 'reports-group', 'registers-group']);
+const Sidebar: React.FC<SidebarProps> = ({
+  className,
+  currentPage,
+  onNavigate,
+  onClose,
+  isCollapsed,
+  onToggleCollapse,
+}) => {
+  const [expandedItems, setExpandedItems] = useState<string[]>([
+    "financial-group",
+    "reports-group",
+    "registers-group",
+  ]);
 
   const toggleExpand = (id: string) => {
     if (isCollapsed && onToggleCollapse) {
-        onToggleCollapse();
+      onToggleCollapse();
     }
-    setExpandedItems(prev => 
-      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+    setExpandedItems((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
@@ -174,52 +185,71 @@ const Sidebar: React.FC<SidebarProps> = ({ className, currentPage, onNavigate, o
 
   const handleNavigate = (page: string) => {
     if (onNavigate) {
-        onNavigate(page);
+      onNavigate(page);
     } else {
-        router.push(page === 'dashboard' ? '/' : `/${page}`);
+      router.push(page === "dashboard" ? "/" : `/${page}`);
     }
     // Auto close sidebar on mobile if it's not a group toggle
-    if (!MENU_STRUCTURE.some(section => section.items.some(item => item.id === page && item.subItems))) {
-        onClose?.();
+    if (
+      !MENU_STRUCTURE.some((section) =>
+        section.items.some((item) => item.id === page && item.subItems)
+      )
+    ) {
+      onClose?.();
     }
   };
 
   return (
-    <aside className={`w-full h-full glass-card border-y-0 border-l-0 rounded-none flex-col bg-white/80 dark:bg-slate-950/90 backdrop-blur-xl transition-all duration-300 flex ${className}`}>
-      
+    <aside
+      className={`w-full h-full glass-card border-y-0 border-l-0 rounded-none flex-col bg-white/80 dark:bg-slate-950/90 backdrop-blur-xl transition-all duration-300 flex ${className}`}
+    >
       {/* Brand */}
       <div className="h-20 flex items-center justify-between px-6 shrink-0 border-b border-slate-100 dark:border-white/5">
         <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 shrink-0">
-                <ActivityIcon className="w-5 h-5 text-white" />
-            </div>
-            {!isCollapsed && <span className="text-lg font-black text-slate-900 dark:text-white tracking-tighter whitespace-nowrap">FISIOFLOW</span>}
+          <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20 shrink-0">
+            <ActivityIcon className="w-5 h-5 text-white" />
+          </div>
+          {!isCollapsed && (
+            <span className="text-lg font-black text-slate-900 dark:text-white tracking-tighter whitespace-nowrap">
+              FISIOFLOW
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2">
-            {!isCollapsed && (
-                <button onClick={onClose} className="md:hidden p-1 text-slate-400 hover:text-red-500">
-                    <XIcon className="w-5 h-5" />
-                </button>
-            )}
-            <button onClick={onToggleCollapse} className="hidden md:flex p-1 text-slate-400 hover:text-primary">
-                {isCollapsed ? <ChevronRightIcon className="w-5 h-5" /> : <ChevronDownIcon className="w-5 h-5 rotate-90" />}
+          {!isCollapsed && (
+            <button onClick={onClose} className="md:hidden p-1 text-slate-400 hover:text-red-500">
+              <XIcon className="w-5 h-5" />
             </button>
+          )}
+          <button
+            onClick={onToggleCollapse}
+            className="hidden md:flex p-1 text-slate-400 hover:text-primary"
+          >
+            {isCollapsed ? (
+              <ChevronRightIcon className="w-5 h-5" />
+            ) : (
+              <ChevronDownIcon className="w-5 h-5 rotate-90" />
+            )}
+          </button>
         </div>
       </div>
 
       {/* Menu Items */}
-      <nav className={`flex-1 overflow-y-auto custom-scrollbar py-6 space-y-8 ${isCollapsed ? 'px-2' : 'px-4'}`}>
+      <nav
+        className={`flex-1 overflow-y-auto custom-scrollbar py-6 space-y-8 ${isCollapsed ? "px-2" : "px-4"}`}
+      >
         {MENU_STRUCTURE.map((section, idx) => (
           <div key={idx}>
             {!isCollapsed && (
-                <h3 className="px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">
+              <h3 className="px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">
                 {section.title}
-                </h3>
+              </h3>
             )}
             <ul className="space-y-1">
               {section.items.map((item) => {
                 const isExpanded = expandedItems.includes(item.id);
-                const isActive = currentPage === item.id || item.subItems?.some(sub => sub.id === currentPage);
+                const isActive =
+                  currentPage === item.id || item.subItems?.some((sub) => sub.id === currentPage);
                 const Icon = item.icon || SparklesIcon;
 
                 if (item.subItems) {
@@ -228,27 +258,38 @@ const Sidebar: React.FC<SidebarProps> = ({ className, currentPage, onNavigate, o
                       <button
                         onClick={() => toggleExpand(item.id)}
                         title={isCollapsed ? item.label : undefined}
-                        className={`w-full flex items-center justify-between py-2.5 rounded-xl text-sm font-bold transition-all group ${isCollapsed ? 'px-0 justify-center' : 'px-4'} ${
-                          isActive ? 'text-primary bg-primary/5' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5'
+                        className={`w-full flex items-center justify-between py-2.5 rounded-xl text-sm font-bold transition-all group ${isCollapsed ? "px-0 justify-center" : "px-4"} ${
+                          isActive
+                            ? "text-primary bg-primary/5"
+                            : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5"
                         }`}
                       >
-                        <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
-                          <Icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-slate-400 group-hover:text-slate-600'}`} />
+                        <div
+                          className={`flex items-center ${isCollapsed ? "justify-center" : "gap-3"}`}
+                        >
+                          <Icon
+                            className={`w-5 h-5 ${isActive ? "text-primary" : "text-slate-400 group-hover:text-slate-600"}`}
+                          />
                           {!isCollapsed && <span>{item.label}</span>}
                         </div>
-                        {!isCollapsed && (isExpanded ? <ChevronDownIcon className="w-3 h-3 opacity-50" /> : <ChevronRightIcon className="w-3 h-3 opacity-50" />)}
+                        {!isCollapsed &&
+                          (isExpanded ? (
+                            <ChevronDownIcon className="w-3 h-3 opacity-50" />
+                          ) : (
+                            <ChevronRightIcon className="w-3 h-3 opacity-50" />
+                          ))}
                       </button>
-                      
+
                       {!isCollapsed && isExpanded && (
                         <ul className="mt-1 space-y-1 pl-11">
-                          {item.subItems.map(sub => (
+                          {item.subItems.map((sub) => (
                             <li key={sub.id}>
                               <button
                                 onClick={() => handleNavigate(sub.id)}
                                 className={`w-full text-left py-2 px-2 rounded-lg text-xs font-medium transition-colors border-l-2 ${
-                                  currentPage === sub.id 
-                                  ? 'border-primary text-primary bg-primary/5' 
-                                  : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                                  currentPage === sub.id
+                                    ? "border-primary text-primary bg-primary/5"
+                                    : "border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300"
                                 }`}
                               >
                                 {sub.label}
@@ -266,13 +307,15 @@ const Sidebar: React.FC<SidebarProps> = ({ className, currentPage, onNavigate, o
                     <button
                       onClick={() => handleNavigate(item.id)}
                       title={isCollapsed ? item.label : undefined}
-                      className={`w-full flex items-center py-2.5 rounded-xl text-sm font-bold transition-all group ${isCollapsed ? 'px-0 justify-center' : 'px-4 gap-3'} ${
+                      className={`w-full flex items-center py-2.5 rounded-xl text-sm font-bold transition-all group ${isCollapsed ? "px-0 justify-center" : "px-4 gap-3"} ${
                         currentPage === item.id
-                          ? 'bg-primary text-white shadow-lg shadow-primary/20' 
-                          : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5'
+                          ? "bg-primary text-white shadow-lg shadow-primary/20"
+                          : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-white/5"
                       }`}
                     >
-                      <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${currentPage === item.id ? 'text-white' : 'text-slate-400'}`} />
+                      <Icon
+                        className={`w-5 h-5 transition-transform group-hover:scale-110 ${currentPage === item.id ? "text-white" : "text-slate-400"}`}
+                      />
                       {!isCollapsed && <span>{item.label}</span>}
                     </button>
                   </li>
@@ -284,48 +327,52 @@ const Sidebar: React.FC<SidebarProps> = ({ className, currentPage, onNavigate, o
       </nav>
 
       {/* Footer / User Profile */}
-      <div className={`p-4 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/20 ${isCollapsed ? 'flex justify-center' : ''}`}>
-        <div className={`flex items-center ${isCollapsed ? 'flex-col gap-2' : 'gap-3'}`}>
-            <img 
-              className="h-9 w-9 rounded-xl object-cover ring-2 ring-white dark:ring-white/10 shrink-0"
-              src="https://ui-avatars.com/api/?name=Ricardo+M&background=0ea5e9&color=fff" 
-              alt="User" 
-            />
-            {!isCollapsed && (
-                <div className="flex-1 min-w-0">
-                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">DR. RICARDO</p>
-                    <div className="flex items-center gap-1">
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase">Online</p>
-                    </div>
-                </div>
-            )}
-            
-            <div className={`flex ${isCollapsed ? 'flex-col gap-1' : 'gap-1'}`}>
-              <button 
-                onClick={() => onNavigate?.('settings')}
-                className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-lg transition-all shadow-sm"
-                title="Configurações"
-              >
-                  <SettingsIcon className="w-4 h-4" />
-              </button>
-              {!isCollapsed && (
-                  <button 
-                    onClick={() => onNavigate?.('security')}
-                    className="p-1.5 text-slate-400 hover:text-amber-500 hover:bg-white rounded-lg transition-all shadow-sm"
-                    title="Segurança"
-                  >
-                      <ShieldIcon className="w-4 h-4" />
-                  </button>
-              )}
-              <button 
-                onClick={() => onNavigate?.('logout')} 
-                className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-white rounded-lg transition-all shadow-sm"
-                title="Sair"
-              >
-                  <LogOutIcon className="w-4 h-4" />
-              </button>
+      <div
+        className={`p-4 border-t border-slate-100 dark:border-white/5 bg-slate-50/50 dark:bg-black/20 ${isCollapsed ? "flex justify-center" : ""}`}
+      >
+        <div className={`flex items-center ${isCollapsed ? "flex-col gap-2" : "gap-3"}`}>
+          <img
+            className="h-9 w-9 rounded-xl object-cover ring-2 ring-white dark:ring-white/10 shrink-0"
+            src="https://ui-avatars.com/api/?name=Ricardo+M&background=0ea5e9&color=fff"
+            alt="User"
+          />
+          {!isCollapsed && (
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-black text-slate-900 dark:text-white truncate">
+                DR. RICARDO
+              </p>
+              <div className="flex items-center gap-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                <p className="text-[10px] text-slate-500 font-bold uppercase">Online</p>
+              </div>
             </div>
+          )}
+
+          <div className={`flex ${isCollapsed ? "flex-col gap-1" : "gap-1"}`}>
+            <button
+              onClick={() => onNavigate?.("settings")}
+              className="p-1.5 text-slate-400 hover:text-primary hover:bg-white rounded-lg transition-all shadow-sm"
+              title="Configurações"
+            >
+              <SettingsIcon className="w-4 h-4" />
+            </button>
+            {!isCollapsed && (
+              <button
+                onClick={() => onNavigate?.("security")}
+                className="p-1.5 text-slate-400 hover:text-amber-500 hover:bg-white rounded-lg transition-all shadow-sm"
+                title="Segurança"
+              >
+                <ShieldIcon className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              onClick={() => onNavigate?.("logout")}
+              className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-white rounded-lg transition-all shadow-sm"
+              title="Sair"
+            >
+              <LogOutIcon className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </aside>

@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "gen-lang-client-0712485137",
+    "production": "gen-lang-client-0712485137"
+  },
+  "targets": {},
+  "etags": {
+    "gen-lang-client-0712485137": {
+      "extensionInstances": {
+        "delete-user-data": "07cc387ff86e29c7872664953f6046085824f6971c5cf6db29bc248c6312aaea",
+        "firestore-bigquery-export": "1dcc07233be859541e794f70e32870ea42a56da48d8ba3b12154855007ecb526",
+        "firestore-send-email": "1622db3612a802b1ba9b4446a2d9965e31df6460d7dcd82fd6132805065c26fa",
+        "firestore-stripe-payments": "90df8bfae1d116c891165c2366079864b781467b6c6d938433744f0fb301f82c"
+      }
+    }
+  }
+}

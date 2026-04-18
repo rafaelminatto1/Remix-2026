@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import AttendanceReport from '../../../components/AttendanceReport';
+import AttendanceReport from "../../../components/AttendanceReport";
 
 export default function AttendancePage() {
   return (

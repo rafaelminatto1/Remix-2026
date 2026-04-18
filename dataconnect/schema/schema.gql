@@ -1,0 +1,106 @@
+# Schema for Clinical AI Data
+type PatientAnalysis @table {
+  id: UUID! @default(expr: "uuidV4()")
+  clinicId: String!
+  patientId: String!
+  analysisType: String # "postural" | "churn_risk" | "treatment_plan" | "executive"
+  diagnosis: String
+  suggestedTreatment: String
+  analysisResult: String
+  confidenceScore: Float
+  # Semantic search — uncomment when Data Connect vector search is GA
+  # embedding: Vector(768)
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+# Clinical session evolutions (SOAP)
+type PatientEvolution @table {
+  id: UUID! @default(expr: "uuidV4()")
+  patientId: String!
+  clinicId: String!
+  physioId: String!
+
+  # SOAP Format
+  subjective: String # What the patient reports
+  objective: String # Physical findings, tests
+  assessment: String # Clinical reasoning
+  plan: String # Treatment plan
+
+  # Postural data snapshot
+  posturalScore: Float
+  painLevel: Int # 0-10 VAS scale
+
+  # AI Scribe metadata
+  rawTranscript: String # Original voice transcript
+  aiGenerated: Boolean! @default(expr: "false")
+  reviewedByPhysio: Boolean! @default(expr: "false")
+
+  sessionDate: Date
+  durationMinutes: Int
+
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+# AI-generated treatment protocols
+type TreatmentProtocol @table {
+  id: UUID! @default(expr: "uuidV4()")
+  clinicId: String!
+  patientId: String!
+  physioId: String!
+  title: String!
+  diagnosis: String
+  objectives: String
+  techniques: String # JSON serialized array
+  frequency: String # e.g., "3x per week"
+  durationWeeks: Int
+  homeExercises: String # JSON serialized array
+  progressMetrics: String
+  status: String! @default(expr: "'active'") # "active" | "completed" | "paused"
+  aiGenerated: Boolean! @default(expr: "false")
+  createdAt: Timestamp! @default(expr: "request.time")
+  updatedAt: Timestamp! @default(expr: "request.time")
+}
+
+# Churn risk predictions
+type ChurnRiskPrediction @table {
+  id: UUID! @default(expr: "uuidV4()")
+  clinicId: String!
+  patientId: String!
+  riskScore: Float! # 0.0 - 1.0
+  riskLevel: String! # "low" | "medium" | "high" | "critical"
+  factors: String # JSON: reasons for churn risk
+  recommendedActions: String # JSON: suggested interventions
+  predictedAt: Timestamp! @default(expr: "request.time")
+  resolvedAt: Timestamp
+  resolved: Boolean! @default(expr: "false")
+}
+
+# Postural analysis sessions
+type PosturalAnalysisSession @table {
+  id: UUID! @default(expr: "uuidV4()")
+  clinicId: String!
+  patientId: String!
+  physioId: String!
+  imageUrls: String # JSON array of Firebase Storage URLs
+  landmarks: String # JSON: MediaPipe pose landmarks
+  angles: String # JSON: computed joint angles
+  deviations: String # JSON: postural deviations found
+  score: Float # 0-100 overall postural score
+  reportText: String # AI-generated narrative report
+  recommendations: String # JSON array
+  createdAt: Timestamp! @default(expr: "request.time")
+}
+
+# Executive insights cache (expensive to compute — cache results)
+type ExecutiveInsight @table {
+  id: UUID! @default(expr: "uuidV4()")
+  clinicId: String!
+  insightType: String! # "monthly_summary" | "churn_analysis" | "financial_forecast"
+  period: String! # e.g., "2026-04"
+  content: String! # Full AI-generated insight text
+  metadata: String # JSON: supporting data used
+  generatedAt: Timestamp! @default(expr: "request.time")
+  validUntil: Timestamp
+}

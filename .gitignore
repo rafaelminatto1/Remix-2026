@@ -1,3 +1,12 @@
+# Environment & secrets — NEVER commit these
+.env
+.env.*
+.env.local
+.env.*.local
+functions/.env
+functions/.env.*
+secrets/
+
 # Logs
 logs
 *.log
@@ -22,3 +31,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+*storybook.log
+storybook-static
+google-cloud-sdk/

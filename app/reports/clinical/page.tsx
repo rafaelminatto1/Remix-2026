@@ -1,8 +1,6 @@
+"use client";
 
-'use client';
-
-import React from 'react';
-import ClinicalReportGenerator from '../../../components/ClinicalReportGenerator';
+import ClinicalReportGenerator from "../../../components/ClinicalReportGenerator";
 
 export default function ClinicalReportPage() {
   return (

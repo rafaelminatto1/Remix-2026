@@ -1,66 +1,114 @@
-
-import { v4 as uuidv4 } from 'uuid';
-
-// In a real app, import from @aws-sdk/client-s3 and @aws-sdk/s3-request-presigner
-// const s3Client = new S3Client({ region: process.env.AWS_REGION, ... });
-
-interface SignUploadResponse {
-    uploadUrl: string; // The URL to PUT the file to
-    fileUrl: string; // The final URL where the file will be accessible
-    key: string;
-}
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { deleteObject, getDownloadURL, ref, uploadBytes } from "firebase/storage";
+import { v4 as uuidv4 } from "uuid";
+import { auth, db, storage } from "../lib/firebase";
 
 export const VALID_MIME_TYPES = {
-    image: ['image/jpeg', 'image/png', 'image/webp'],
-    video: ['video/mp4', 'video/quicktime'],
-    pdf: ['application/pdf']
+  image: ["image/jpeg", "image/png", "image/webp"],
+  video: ["video/mp4", "video/quicktime"],
+  pdf: ["application/pdf"],
 };
 
 export const MAX_SIZES = {
-    image: 15 * 1024 * 1024, // 15MB
-    video: 150 * 1024 * 1024, // 150MB
-    pdf: 30 * 1024 * 1024 // 30MB
+  image: 15 * 1024 * 1024,
+  video: 150 * 1024 * 1024,
+  pdf: 30 * 1024 * 1024,
 };
 
+type ClinicalAssetUpload = {
+  file: File | Blob;
+  filename: string;
+  mimeType: string;
+  clinicId: string;
+  patientId?: string;
+  sessionId?: string;
+  hash?: string;
+  thumbnailDataUrl?: string;
+  metadata?: Record<string, string>;
+};
+
+async function uploadDataUrl(path: string, dataUrl: string) {
+  const blob = await fetch(dataUrl).then((res) => res.blob());
+  const storageRef = ref(storage, path);
+  await uploadBytes(storageRef, blob, { contentType: blob.type || "image/webp" });
+  return getDownloadURL(storageRef);
+}
+
 export const storageService = {
-    /**
-     * Gera uma URL assinada (Simulada para MVP)
-     */
-    getSignedUploadUrl: async (
-        filename: string, 
-        mimeType: string, 
-        sizeBytes: number,
-        clinicId: string
-    ): Promise<SignUploadResponse> => {
-        
-        // 1. Validate Mime and Size Server-Side before signing
-        let type: 'image' | 'video' | 'pdf' | null = null;
-        if (VALID_MIME_TYPES.image.includes(mimeType)) type = 'image';
-        else if (VALID_MIME_TYPES.video.includes(mimeType)) type = 'video';
-        else if (VALID_MIME_TYPES.pdf.includes(mimeType)) type = 'pdf';
+  uploadFile: async (file: File | Blob, filename: string, clinicId: string) => {
+    const ext = filename.split(".").pop();
+    const path = `clinics/${clinicId}/files/${uuidv4()}.${ext}`;
+    const storageRef = ref(storage, path);
 
-        if (!type) throw new Error(`Unsupported File Type: ${mimeType}`);
-        if (sizeBytes > MAX_SIZES[type]) throw new Error(`File too large for type ${type}`);
+    await uploadBytes(storageRef, file);
+    const url = await getDownloadURL(storageRef);
 
-        // 2. Generate Key
-        const ext = filename.split('.').pop();
-        const key = `${clinicId}/${uuidv4()}.${ext}`;
+    return {
+      url,
+      path,
+    };
+  },
 
-        // 3. Mock Presigned URL
-        // In Prod: 
-        // const command = new PutObjectCommand({ Bucket: '...', Key: key, ContentType: mimeType });
-        // const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 });
-        
-        // For this demo, we assume the upload goes to a local API route that acts as S3
-        const uploadUrl = `/api/mock-s3-upload?key=${key}&type=${mimeType}`;
-        const fileUrl = `https://storage.fisioflow.com/${key}`; // Mock CDN URL
+  uploadClinicalAsset: async ({
+    file,
+    filename,
+    mimeType,
+    clinicId,
+    patientId,
+    sessionId,
+    hash,
+    thumbnailDataUrl,
+    metadata = {},
+  }: ClinicalAssetUpload) => {
+    const ext = filename.includes(".") ? filename.split(".").pop() : "bin";
+    const id = uuidv4();
+    const basePath = `patients/${patientId || "unlinked"}/files`;
+    const path = `${basePath}/${id}.${ext}`;
+    const storageRef = ref(storage, path);
 
-        return { uploadUrl, fileUrl, key };
-    },
+    await uploadBytes(storageRef, file, {
+      contentType: mimeType,
+      customMetadata: {
+        clinicId,
+        ...(patientId ? { patientId } : {}),
+        ...(sessionId ? { sessionId } : {}),
+        ...(hash ? { sha256: hash } : {}),
+        ...metadata,
+      },
+    });
 
-    deleteFile: async (key: string) => {
-        // Mock S3 delete
-        console.log(`[Storage] Deleting file: ${key}`);
-        return true;
+    const url = await getDownloadURL(storageRef);
+    let thumbnailUrl = "";
+    if (thumbnailDataUrl?.startsWith("data:")) {
+      thumbnailUrl = await uploadDataUrl(`${basePath}/thumbs/${id}.webp`, thumbnailDataUrl);
     }
+
+    const payload = {
+      clinicId,
+      patientId: patientId || null,
+      sessionId: sessionId || null,
+      filename,
+      mimeType,
+      sizeBytes: file.size,
+      hash: hash || null,
+      storagePath: path,
+      url,
+      thumbnailUrl,
+      uploadedBy: auth.currentUser?.uid || null,
+      metadata,
+      createdAt: serverTimestamp(),
+    };
+
+    const docRef = await addDoc(collection(db, "files"), payload);
+    return {
+      id: docRef.id,
+      ...payload,
+      createdAt: new Date().toISOString(),
+    };
+  },
+
+  deleteFileByPath: async (path: string) => {
+    const storageRef = ref(storage, path);
+    await deleteObject(storageRef);
+  },
 };

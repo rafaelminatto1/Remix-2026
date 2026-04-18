@@ -316,15 +316,26 @@ export const sendAppointmentReminders = onSchedule(
       return;
     }
 
+    // Buscar todos os pacientes de uma vez para evitar N+1 queries
+    const patientIds = [...new Set(snap.docs.map((d) => d.data().patientId).filter(Boolean))];
+    const patientsMap = new Map<string, any>();
+
+    if (patientIds.length > 0) {
+      // O Firestore permite buscar múltiplos documentos por ID de forma eficiente
+      const patientRefs = patientIds.map((id) => db.collection("patients").doc(id));
+      const patientSnaps = await db.getAll(...patientRefs);
+      for (const pSnap of patientSnaps) {
+        if (pSnap.exists) {
+          patientsMap.set(pSnap.id, pSnap.data());
+        }
+      }
+    }
+
     for (const doc of snap.docs) {
       try {
         const appt = doc.data();
-        const patientDoc = await db
-          .collection("patients")
-          .doc(appt.patientId || "")
-          .get();
-        if (!patientDoc.exists) continue;
-        const patient = patientDoc.data()!;
+        const patient = patientsMap.get(appt.patientId);
+        if (!patient) continue;
 
         const firstName = (patient.name as string).split(" ")[0];
         const time = appt.time || "";

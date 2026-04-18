@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { v4 as uuidv4 } from "uuid";
 import { useAuth } from "../hooks/useAuth";
 import { storageService } from "../services/storage";
 import {
@@ -174,7 +175,7 @@ export default function FileUploader({
         return;
       }
 
-      const id = Date.now().toString() + Math.random().toString();
+      const id = uuidv4();
       const newUpload: UploadingFile = { id, file, progress: 0, status: "hashing" };
 
       setUploads((prev) => [...prev, newUpload]);

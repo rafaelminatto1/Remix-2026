@@ -87,8 +87,13 @@ async function sendWhatsApp(
       headers: { Authorization: `Bearer ${waToken}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    return res.ok ? await res.json() : null;
-  } catch (_err) {
+    if (!res.ok) {
+      console.error(`[sendWhatsApp] Meta API error ${res.status} for ${phone.slice(-4)}`);
+      return null;
+    }
+    return await res.json();
+  } catch (err) {
+    console.error("[sendWhatsApp] Network error:", err);
     return null;
   }
 }
@@ -200,6 +205,8 @@ export const generateAiContent = onCall(
 );
 
 export const getPatientPortalData = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Login necessário");
+
   const patientId = String(request.data?.patientId || "");
   if (!patientId) throw new HttpsError("invalid-argument", "patientId obrigatório");
 
@@ -373,7 +380,9 @@ export const sendAppointmentReminders = onSchedule(
           reminderSent: true,
           reminderSentAt: admin.firestore.FieldValue.serverTimestamp(),
         });
-      } catch (_err) {}
+      } catch (err) {
+        console.error(`[sendAppointmentReminders] Falha no agendamento ${doc.id}:`, err);
+      }
     }
   }
 );
@@ -683,7 +692,9 @@ export const whatsappWebhook = onRequest(
             }
           }
         }
-      } catch (_error) {}
+      } catch (error) {
+        console.error("[whatsappWebhook] Erro ao processar evento:", error);
+      }
       return;
     }
 
@@ -870,7 +881,9 @@ export const sendDailyExerciseReminders = onSchedule(
             `Olá, ${firstName}! 💪 Hora dos seus exercícios de hoje. Acesse seu portal: ${portalLink}`
           );
         }
-      } catch (_err) {}
+      } catch (err) {
+        console.error(`[sendDailyExerciseReminders] Falha no paciente ${doc.id}:`, err);
+      }
     }
   }
 );
@@ -906,13 +919,9 @@ export const setAdminRole = onCall(async (request) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// exportToBigQuery — Streaming de agendamentos para Analytics
+// exportToBigQuery — desativado: a extensão oficial firestore-bigquery-export
+// já replica appointments automaticamente, evitando cobrança duplicada.
 // ─────────────────────────────────────────────────────────────────────────────
-
-const { BigQuery } = require("@google-cloud/bigquery");
-const bq = new BigQuery();
-const DATASET_ID = "fisioflow_analytics";
-const TABLE_ID = "appointments";
 
 // export const exportToBigQuery = onDocumentCreated(
 //   { document: "appointments/{id}", database: "fisioflow-sp" },

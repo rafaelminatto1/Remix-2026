@@ -19,12 +19,17 @@ const HolidaysManager = () => {
   const [holidays, setHolidays] = useState<Holiday[]>(MOCK_HOLIDAYS);
   const [isAdding, setIsAdding] = useState(false);
   const [newHoliday, setNewHoliday] = useState<Partial<Holiday>>({ type: "national" });
+  const [formError, setFormError] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleSave = () => {
-    if (!newHoliday.date || !newHoliday.name) return alert("Preencha data e nome.");
-
+    if (!newHoliday.date || !newHoliday.name) {
+      setFormError("Preencha data e nome.");
+      return;
+    }
+    setFormError("");
     setHolidays((prev) =>
-      [...prev, { ...newHoliday, id: Date.now().toString() } as Holiday].sort(
+      [...prev, { ...newHoliday, id: crypto.randomUUID() } as Holiday].sort(
         (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
       )
     );
@@ -33,8 +38,13 @@ const HolidaysManager = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Remover bloqueio?")) {
-      setHolidays((prev) => prev.filter((h) => h.id !== id));
+    setDeletingId(id);
+  };
+
+  const confirmDelete = () => {
+    if (deletingId) {
+      setHolidays((prev) => prev.filter((h) => h.id !== deletingId));
+      setDeletingId(null);
     }
   };
 
@@ -60,7 +70,7 @@ const HolidaysManager = () => {
     }
   };
 
-  const today = new Date();
+  const todayStr = new Date().toISOString().split("T")[0];
 
   return (
     <div className="space-y-6">
@@ -126,6 +136,7 @@ const HolidaysManager = () => {
                   <option value="maintenance">Manutenção/Outro</option>
                 </select>
               </div>
+              {formError && <p className="text-xs text-red-600 font-medium">{formError}</p>}
               <button
                 onClick={handleSave}
                 className="w-full py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-sky-600 flex items-center justify-center gap-2 mt-4"
@@ -140,7 +151,7 @@ const HolidaysManager = () => {
         <div className="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6">
             {holidays.map((h) => {
-              const isPast = new Date(h.date) < today;
+              const isPast = h.date < todayStr;
               return (
                 <div
                   key={h.id}
@@ -188,6 +199,30 @@ const HolidaysManager = () => {
           </div>
         </div>
       </div>
+
+      {/* Modal de confirmação de exclusão */}
+      {deletingId && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 shadow-xl max-w-sm w-full mx-4">
+            <h3 className="font-bold text-slate-900 mb-2">Remover bloqueio?</h3>
+            <p className="text-sm text-slate-500 mb-6">Esta ação não pode ser desfeita.</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeletingId(null)}
+                className="flex-1 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="flex-1 py-2 bg-red-600 text-white rounded-lg text-sm font-semibold hover:bg-red-700"
+              >
+                Remover
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

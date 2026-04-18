@@ -58,24 +58,26 @@ export default function FileUploader({
 
   const generateVideoThumbnail = (file: File): Promise<string> => {
     return new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
       const video = document.createElement("video");
-      video.src = URL.createObjectURL(file);
-      video.currentTime = 1; // Capture at 1s
+      video.src = objectUrl;
+      video.currentTime = 1;
       video.onloadeddata = () => {
-        // Ensure we have data
-        if (video.readyState >= 2) {
-          video.currentTime = 1;
-        }
+        if (video.readyState >= 2) video.currentTime = 1;
       };
       video.onseeked = () => {
         const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth / 4; // Resize for thumb
+        canvas.width = video.videoWidth / 4;
         canvas.height = video.videoHeight / 4;
         const ctx = canvas.getContext("2d");
         ctx?.drawImage(video, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(objectUrl);
         resolve(canvas.toDataURL("image/webp", 0.7));
       };
-      video.onerror = () => resolve(""); // Fallback
+      video.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve("");
+      };
     });
   };
 
@@ -86,8 +88,9 @@ export default function FileUploader({
 
   const generateImageThumbnail = (file: File): Promise<string> => {
     return new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
       const img = new Image();
-      img.src = URL.createObjectURL(file);
+      img.src = objectUrl;
       img.onload = () => {
         const canvas = document.createElement("canvas");
         const scale = 200 / Math.max(img.width, img.height);
@@ -95,7 +98,12 @@ export default function FileUploader({
         canvas.height = img.height * scale;
         const ctx = canvas.getContext("2d");
         ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(objectUrl);
         resolve(canvas.toDataURL("image/webp", 0.8));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve("");
       };
     });
   };
@@ -159,26 +167,37 @@ export default function FileUploader({
     if (!files) return;
 
     Array.from(files).forEach((file) => {
-      // Validation
       let type: "image" | "video" | "pdf" | undefined;
       if (file.type.startsWith("image/")) type = "image";
       else if (file.type.startsWith("video/")) type = "video";
       else if (file.type === "application/pdf") type = "pdf";
 
+      const id = uuidv4();
+
       if (!type || !allowedTypes.includes(type)) {
-        alert(`Tipo de arquivo não permitido: ${file.name}`);
+        setUploads((prev) => [
+          ...prev,
+          { id, file, progress: 0, status: "error", error: `Tipo não permitido: ${file.name}` },
+        ]);
         return;
       }
 
       if (file.size > MAX_SIZES[type]) {
-        alert(`Arquivo muito grande: ${file.name}`);
+        const maxMb = Math.round(MAX_SIZES[type] / 1024 / 1024);
+        setUploads((prev) => [
+          ...prev,
+          {
+            id,
+            file,
+            progress: 0,
+            status: "error",
+            error: `Arquivo muito grande (máx ${maxMb}MB): ${file.name}`,
+          },
+        ]);
         return;
       }
 
-      const id = uuidv4();
-      const newUpload: UploadingFile = { id, file, progress: 0, status: "hashing" };
-
-      setUploads((prev) => [...prev, newUpload]);
+      setUploads((prev) => [...prev, { id, file, progress: 0, status: "hashing" }]);
       processUpload(id, file);
     });
   };
@@ -257,29 +276,42 @@ export default function FileUploader({
                     style={{ width: `${u.progress}%` }}
                   ></div>
                 </div>
-                <span className="text-[10px] uppercase text-slate-400 font-bold min-w-[60px] text-right">
-                  {u.status === "hashing"
-                    ? "Validando"
-                    : u.status === "generating_thumb"
-                      ? "Processando"
-                      : u.status === "uploading"
-                        ? "Enviando"
-                        : u.status === "completed"
-                          ? "Pronto"
-                          : "Falha"}
-                </span>
+                {u.status === "error" && u.error ? (
+                  <span
+                    className="text-[10px] text-red-500 font-medium min-w-[60px] text-right truncate max-w-[120px]"
+                    title={u.error}
+                  >
+                    {u.error}
+                  </span>
+                ) : (
+                  <span className="text-[10px] uppercase text-slate-400 font-bold min-w-[60px] text-right">
+                    {u.status === "hashing"
+                      ? "Validando"
+                      : u.status === "generating_thumb"
+                        ? "Processando"
+                        : u.status === "uploading"
+                          ? "Enviando"
+                          : u.status === "completed"
+                            ? "Pronto"
+                            : "Falha"}
+                  </span>
+                )}
               </div>
             </div>
 
             {u.status === "completed" ? (
               <CheckCircleIcon className="w-5 h-5 text-emerald-500 z-10" />
             ) : u.status === "error" ? (
-              <AlertCircleIcon className="w-5 h-5 text-red-500 z-10" />
+              <button
+                onClick={() => setUploads((prev) => prev.filter((x) => x.id !== u.id))}
+                className="text-red-400 hover:text-red-600 z-10"
+                title={u.error || "Erro"}
+              >
+                <XIcon className="w-4 h-4" />
+              </button>
             ) : (
               <button
-                onClick={() => {
-                  /* Cancel logic */
-                }}
+                onClick={() => setUploads((prev) => prev.filter((x) => x.id !== u.id))}
                 className="text-slate-400 hover:text-red-500 z-10"
               >
                 <XIcon className="w-4 h-4" />

@@ -15,8 +15,8 @@ setGlobalOptions({
   region: "southamerica-east1",
   memory: "256MiB",
   cpu: "gcf_gen1",
-  concurrency: 1,
-  maxInstances: 1, // Mantém o projeto dentro da quota regional de CPU do Cloud Run
+  concurrency: 80,
+  maxInstances: 10, // Mantém o projeto dentro da quota regional de CPU do Cloud Run
 });
 
 // ─── Helper: enviar FCM para um usuário via sub-coleção de tokens ─────────────
@@ -903,31 +903,31 @@ const bq = new BigQuery();
 const DATASET_ID = "fisioflow_analytics";
 const TABLE_ID = "appointments";
 
-export const exportToBigQuery = onDocumentCreated(
-  { document: "appointments/{id}", database: "fisioflow-sp" },
-  async (event) => {
-    const snap = event.data;
-    if (!snap) return;
-
-    const data = snap.data();
-    const row = {
-      id: snap.id,
-      patientId: data.patientId || "",
-      clinicId: data.clinicId || "",
-      date: data.date || "",
-      time: data.time || "",
-      status: data.status || "scheduled",
-      type: data.type || "presencial",
-      isPaid: data.isPaid || false,
-      sessionValue: data.sessionValue || 0,
-      createdAt: data.createdAt ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-    };
-
-    try {
-      await bq.dataset(DATASET_ID).table(TABLE_ID).insert([row]);
-    } catch (_err) {}
-  }
-);
+// export const exportToBigQuery = onDocumentCreated(
+//   { document: "appointments/{id}", database: "fisioflow-sp" },
+//   async (event) => {
+//     const snap = event.data;
+//     if (!snap) return;
+//
+//     const data = snap.data();
+//     const row = {
+//       id: snap.id,
+//       patientId: data.patientId || "",
+//       clinicId: data.clinicId || "",
+//       date: data.date || "",
+//       time: data.time || "",
+//       status: data.status || "scheduled",
+//       type: data.type || "presencial",
+//       isPaid: data.isPaid || false,
+//       sessionValue: data.sessionValue || 0,
+//       createdAt: data.createdAt ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+//     };
+//
+//     try {
+//       await bq.dataset(DATASET_ID).table(TABLE_ID).insert([row]);
+//     } catch (_err) {}
+//   }
+// );
 
 // ─── Templates de e-mail ─────────────────────────────────────────────────────
 
